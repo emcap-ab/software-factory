@@ -110,6 +110,7 @@ footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line);
     <li><a href="#verification">Verification</a></li>
     <li><a href="#security">Security</a></li>
     <li><a href="#you">Your role</a></li>
+    <li><a href="#easy">New repos, fast runs</a></li>
     <li><a href="#proven">What is proven</a></li>
     <li><a href="#review">Codex review</a></li>
     <li><a href="#gaps">Gap analysis</a></li>
@@ -337,6 +338,34 @@ flowchart TD
 </section>
 
 <section>
+<h2 id="easy">New repos in one step, small changes fast</h2>
+<p>Using the factory should cost less effort than prompting an agent by hand. That rules out per-repo setup work and full ceremony on small changes.</p>
+<h3>Adding a repo</h3>
+<p>You run <code>/factory</code> in any T3 project, or <code>factory start</code> in any git repo. If the repo is new to the factory, it onboards it on the spot, with nothing to prepare and nothing written into the repo:</p>
+<div class="scroll"><table>
+  <thead><tr><th>What the factory needs</th><th>Where it comes from</th></tr></thead>
+  <tbody>
+    <tr><td>Gate commands</td><td>Detected from the repo: package manager and <code>package.json</code> scripts (<code>verify</code>, <code>check</code>, <code>typecheck</code>, <code>lint</code>, <code>test</code>), Makefile targets, <code>pyproject</code>, Cargo, Go, .NET. The first run shows them in one question ("Use these gates?"), and the factory remembers your answer locally.</td></tr>
+    <tr><td>Base branch and forge</td><td>Read from git: the default branch, and the remote URL (GitHub or Azure DevOps).</td></tr>
+    <tr><td>Repo knowledge</td><td>The repo's own <code>AGENTS.md</code> or <code>CLAUDE.md</code>. Without one, the first run builds a short repo map, keeps it locally for later runs, and offers an <code>AGENTS.md</code> as a separate suggestion.</td></tr>
+    <tr><td>Sandbox access</td><td>The repo is added to this environment's allowlist when you start the run, because a person starting a run counts as consent.</td></tr>
+    <tr><td>Overrides</td><td>Optional. A committed <code>.factory.json</code> wins over detection, for teams that want gates under review.</td></tr>
+  </tbody>
+</table></div>
+<p>All repos share one factory, so a harness or workflow improvement reaches every repo at once.</p>
+<h3>Lanes by risk</h3>
+<p>The planner proposes a size. Fixed rules decide the lane, and any sensitive path forces the full lane.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Lane</th><th>When</th><th>Steps</th><th>Target</th></tr></thead>
+  <tbody>
+    <tr><td><span class="pill ok">fast</span></td><td>Small change: a few files, no new interface, no sensitive paths</td><td>Plan and implement in one session, gates, one independent review, judge checks the criteria against the gate output</td><td>Under 15 minutes</td></tr>
+    <tr><td><span class="pill warn">full</span></td><td>Everything else</td><td>Everything in "One run, end to end", including hidden acceptance checks</td><td>Bounded by the remediation budget</td></tr>
+  </tbody>
+</table></div>
+<p>Independent review stays in both lanes, because self-approval is the one shortcut the factory never takes. Several runs can go at once, across repos, within the concurrency cap.</p>
+</section>
+
+<section>
 <h2 id="proven">What is proven so far</h2>
 <p>All of this ran on a separate T3 server with its own data folder, against a throwaway repo.</p>
 <div class="scroll"><table>
@@ -396,7 +425,7 @@ flowchart TD
 <div class="scroll"><table>
   <thead><tr><th>Phase</th><th>Delivers</th><th>Done when</th></tr></thead>
   <tbody>
-    <tr><td class="nowrap">1 · Slice</td><td>Feature workflow, core, harness, sandbox, local delivery, <code>factory doctor/install/start/report</code></td><td>One intent becomes a verified local branch and bundle on the sandbox repo under the Work profile and the Claude-only profile, including a restart in the middle of an agent turn</td></tr>
+    <tr><td class="nowrap">1 · Slice</td><td>Feature workflow with fast and full lanes, onboarding on first use, core, harness, sandbox, local delivery, <code>factory doctor/install/start/report</code></td><td>One intent becomes a verified local branch and bundle on the sandbox repo under the Work profile and the Claude-only profile, including a restart in the middle of an agent turn. A second, unprepared repo runs its first job with no setup beyond confirming gates.</td></tr>
     <tr><td class="nowrap">2 · Workflows</td><td>Bugfix, refactor, investigate, review, techdebt; <code>/factory</code> intake skill; first eval tasks</td><td>Each kind proven once on <code>cloey-web</code> (local delivery)</td></tr>
     <tr><td class="nowrap">3 · Reach</td><td>Push and draft PR per repo (opt-in), Azure DevOps adapter, issue-label triggers</td><td>You enable delivery for a repo, and a run opens a draft PR</td></tr>
     <tr><td class="nowrap">4 · Personal</td><td>Install from this repo with the Personal profile</td><td>Same smoke eval passes in Personal</td></tr>
