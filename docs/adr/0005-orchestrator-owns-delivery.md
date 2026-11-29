@@ -7,8 +7,11 @@ The single `gh` token has repo scope across 7 orgs, including one that looks per
 Azure subscription is production. Agents run with broad local access.
 
 ## Decision
-- Agent briefs forbid push, PR creation, merge and deploy. The `deliver` step (orchestrator code)
-  pushes the run branch and opens a **draft** PR, idempotently (it looks for an existing PR first).
+- Agent briefs forbid push, PR creation, merge and deploy, and the sandbox removes the credentials.
+- Delivery is two journaled steps. `push` sends `<sha>:refs/heads/factory/<slug>-<run8>`; on retry it
+  reads the remote ref first: same SHA means done, a different SHA stops the run. `pr` finds or creates
+  the **draft** PR for that head branch, then verifies its head SHA. Destination (forge, remote, repo
+  slug, base) comes from the environment config allowlist, never from an agent.
 - The factory never merges, releases or deploys. Philip accepts by merging.
 - Each repo config names its forge. Target repos must be on an allowlist in the environment config.
 

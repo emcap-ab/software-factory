@@ -27,4 +27,4 @@ so a move to DBOS (the ranked fallback) replaces one module and the workflow bin
   `agent.try` with numbered attempts and a retry cap.
 - Runs only advance while that T3 server is up. Acceptable: it runs as a systemd user service.
 - Workflow files execute inside the T3 server. Only `factory install` writes them, from a clean,
-  reviewed tree.
+  reviewed tree. Workers cannot reach the workflow folder (ADR-0012).

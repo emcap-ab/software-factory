@@ -8,5 +8,8 @@ deliver. Each kind adds a prelude: feature (spec, plan, hidden checks), bugfix (
 regression test proven to fail on base), refactor (behavior baseline on base). Investigate and review
 are separate read-only workflows. Techdebt composes the others with `invoke`.
 
+## Sequencing
+The feature workflow ships first and alone. Other kinds are added after the slice is proven end to end.
+
 ## Consequences
 Fewer agents and one place to fix loop logic. A new kind is a new prelude, not a new pipeline.

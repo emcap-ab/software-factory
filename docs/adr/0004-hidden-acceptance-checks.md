@@ -7,14 +7,20 @@ Implementers that see the tests optimize for them. SWE-bench and Harbor keep tes
 agent until a separate verification phase. StrongDM's holdout scenarios are described but not published.
 
 ## Decision
-After `plan` pins the interfaces, an `accept`-role agent writes black-box acceptance checks from the
-spec and plan into the run directory under `~/.local/state/software-factory/runs/<id>/acceptance/`,
-outside every worktree. The implementer's brief does not mention them. After review, the orchestrator
-copies them into a throwaway copy of the delivered tree and runs them. On failure the implementer is
-told which acceptance criterion failed and the observed behavior, never the check code.
+- After `plan` pins the interfaces, an `accept`-role agent writes black-box checks, one command per
+  criterion, tests them against the base in its own worktree, and **returns the files as data**.
+- The orchestrator stores them in the run directory (`~/.local/state/software-factory/runs/<id>/acceptance/`),
+  which no worker sandbox can see (ADR-0012), and removes the author's worktree before
+  implementation starts.
+- **Validity contract:** each check for new behavior must fail on the base SHA. A check that passes on
+  base is invalid; the author gets one retry, then Philip is asked.
+- After review, the orchestrator runs each check in the sandbox against its own checkout of the
+  candidate SHA. A failure goes to the independent judge with the evidence, which rules "product
+  fails" (remediate; the implementer hears the criterion and observed behavior, never the check) or
+  "check invalid" (escalate). Both block delivery.
 
 ## Consequences
-- Honest limit: this is non-disclosure, not enforcement. Agents run as the same Unix user and could
-  read the run directory. Enforcement needs a dedicated worker user (roadmap R2).
-- Checks can be wrong. A failing check goes to the independent judge with the evidence before it
-  counts against the implementer, and a disputed check escalates to Philip.
+- Enforcement comes from the sandbox, not from silence. The check author's T3 thread is not readable by
+  workers (T3's data folder is hidden).
+- There is no known-good fixture before implementation. Failing on base plus the judge's review is
+  the validity evidence available. Recorded per check in the evidence bundle.

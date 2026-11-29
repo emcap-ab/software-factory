@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# T3 provider-instance binary for factory Claude workers: the real claude inside factory-sandbox.
+here="$(dirname "$(readlink -f "$0")")"
+exec "$here/factory-sandbox" --home "${CLAUDE_CONFIG_DIR:?factory instances must set a dedicated CLAUDE_CONFIG_DIR}" -- "${FACTORY_CLAUDE_BIN:-$HOME/.local/bin/claude}" "$@"

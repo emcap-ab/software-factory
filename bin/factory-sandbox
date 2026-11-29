@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Runs a command in a bubblewrap sandbox that exposes only what a factory worker needs:
+# the system read-only, the toolchain under $HOME read-only, package caches, the worker's own
+# runtime home, and the repositories allowlisted in the factory config (plus their T3 worktrees).
+# Everything else in $HOME (cloud credentials, kube config, ssh keys, gh token, T3 secrets,
+# Philip's Claude/Codex homes, other repos) is hidden. ssh-agent, D-Bus, the systemd user bus
+# and the docker socket are unreachable, and no-new-privs blocks sudo.
+#
+# Usage: factory-sandbox [--home DIR]... [--rw DIR]... [--allow-docker] -- COMMAND [ARGS...]
+# Repositories come from FACTORY_CONFIG (default ~/.config/software-factory/config.json), key "repos".
+set -euo pipefail
+
+homes=() extra_rw=() allow_docker=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --home) homes+=("$2"); shift 2 ;;
+    --rw) extra_rw+=("$2"); shift 2 ;;
+    --allow-docker) allow_docker=1; shift ;;
+    --) shift; break ;;
+    *) echo "factory-sandbox: unknown option $1" >&2; exit 64 ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "factory-sandbox: no command" >&2; exit 64; }
+
+config="${FACTORY_CONFIG:-$HOME/.config/software-factory/config.json}"
+t3_home="${T3CODE_HOME:-$HOME/.t3}"
+mapfile -t repos < <(node -e '
+  const fs = require("node:fs");
+  try { for (const r of JSON.parse(fs.readFileSync(process.argv[1], "utf8")).repos ?? []) console.log(r.path ?? r); } catch {}
+' "$config")
+
+args=(--die-with-parent --unshare-pid --unshare-ipc --new-session
+  --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp
+  --tmpfs "$HOME" --tmpfs "/run/user/$(id -u)")
+[ "$allow_docker" = 1 ] || args+=(--ro-bind /dev/null /run/docker.sock)
+
+for p in .local/bin .local/share/claude .local/share/bun-npm .local/share/uv .bun .codex/packages \
+         .cache/ms-playwright; do
+  [ -e "$HOME/$p" ] && args+=(--ro-bind "$HOME/$p" "$HOME/$p")
+done
+for p in .cache/pnpm .local/share/pnpm .npm .cache/uv; do
+  mkdir -p "$HOME/$p"; args+=(--bind "$HOME/$p" "$HOME/$p")
+done
+for h in "${homes[@]}"; do mkdir -p "$h"; args+=(--bind "$h" "$h"); done
+for r in "${repos[@]}"; do
+  [ -d "$r" ] || continue
+  args+=(--bind "$r" "$r")
+  wt="$t3_home/worktrees/$(basename "$r")"
+  mkdir -p "$wt"; args+=(--bind "$wt" "$wt")
+done
+for d in "${extra_rw[@]}"; do mkdir -p "$d"; args+=(--bind "$d" "$d"); done
+cwd="$(pwd -P)" visible=0
+for v in "${repos[@]}" "${homes[@]}" "${extra_rw[@]}" "$t3_home/worktrees"; do
+  case "$cwd/" in "$v"/*) visible=1 ;; esac
+done
+[ "$visible" = 1 ] || cwd=/tmp
+gitconfig="${FACTORY_GITCONFIG:-$HOME/.config/software-factory/gitconfig}"
+[ -f "$gitconfig" ] && args+=(--ro-bind "$gitconfig" "$gitconfig" --setenv GIT_CONFIG_GLOBAL "$gitconfig")
+args+=(--chdir "$cwd"
+  --unsetenv SSH_AUTH_SOCK --unsetenv GPG_AGENT_INFO --unsetenv DBUS_SESSION_BUS_ADDRESS
+  --unsetenv XDG_RUNTIME_DIR --unsetenv GH_TOKEN --unsetenv GITHUB_TOKEN --unsetenv AZURE_DEVOPS_EXT_PAT
+  --unsetenv SYSTEMD_EXEC_PID --unsetenv INVOCATION_ID --unsetenv JOURNAL_STREAM
+  --setenv GIT_CONFIG_NOSYSTEM 1 --setenv GIT_TERMINAL_PROMPT 0)
+
+exec bwrap "${args[@]}" -- "$@"
