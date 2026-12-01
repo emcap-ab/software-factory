@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# T3 provider-instance binary for factory Codex workers: the real codex inside factory-sandbox.
-here="$(dirname "$(readlink -f "$0")")"
-exec "$here/factory-sandbox" --home "${CODEX_HOME:?factory instances must set a dedicated CODEX_HOME}" -- "${FACTORY_CODEX_BIN:-$HOME/.local/bin/codex}" "$@"

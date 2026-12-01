@@ -1,5 +1,7 @@
 # ADR-0002: Workflows name roles; environment profiles bind roles to runtimes
 
+> Superseded by [ADR-0015](0015-markdown-only-factory.md) on 2026-12-01. Kept for history.
+
 Status: accepted. Date: 2026-11-29.
 
 ## Context

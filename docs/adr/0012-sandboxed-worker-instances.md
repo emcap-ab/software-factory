@@ -1,5 +1,7 @@
 # ADR-0012: Workers run through sandboxed T3 provider instances
 
+> Superseded by [ADR-0015](0015-markdown-only-factory.md) on 2026-12-01. Kept for history.
+
 Status: accepted. Date: 2026-11-29. Supersedes the "known limit" in the first architecture draft.
 
 ## Context

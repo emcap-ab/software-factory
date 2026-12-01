@@ -1,5 +1,7 @@
 # ADR-0001: T3 Code workflows are the orchestration substrate
 
+> Superseded by [ADR-0015](0015-markdown-only-factory.md) on 2026-12-01. Kept for history.
+
 Status: accepted (pending Philip enabling workflows on the main server). Date: 2026-11-29.
 
 ## Context

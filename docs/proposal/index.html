@@ -1,9 +1,9 @@
 <title>Software Factory Proposal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one reading column with a sticky section index on wide screens; tables and diagrams scroll inside their own boxes. */
+/* Layout: one reading column, with a sticky contents list beside it on wide screens. */
 :root {
   --bg: #f6f7f8;
   --surface: #ffffff;
@@ -16,8 +16,6 @@
   --ok-soft: #e3f4ea;
   --warn: #9a6400;
   --warn-soft: #fbf0d9;
-  --bad: #b3261e;
-  --bad-soft: #fbe6e4;
   --code-bg: #eef1f4;
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", "Segoe UI", system-ui, sans-serif;
@@ -27,14 +25,14 @@
   :root:not([data-theme="light"]) {
     --bg: #12161b; --surface: #181d23; --fg: #e4e8ed; --muted: #9aa5b2; --line: #2b333d;
     --accent: #f0a04b; --accent-soft: #33240f; --ok: #5cc98a; --ok-soft: #12291c;
-    --warn: #e7b65a; --warn-soft: #2e2510; --bad: #f08a80; --bad-soft: #321614; --code-bg: #1f252d;
+    --warn: #e7b65a; --warn-soft: #2e2510; --code-bg: #1f252d;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #12161b; --surface: #181d23; --fg: #e4e8ed; --muted: #9aa5b2; --line: #2b333d;
   --accent: #f0a04b; --accent-soft: #33240f; --ok: #5cc98a; --ok-soft: #12291c;
-  --warn: #e7b65a; --warn-soft: #2e2510; --bad: #f08a80; --bad-soft: #321614; --code-bg: #1f252d;
+  --warn: #e7b65a; --warn-soft: #2e2510; --code-bg: #1f252d;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -42,399 +40,196 @@ body {
   background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15.5px; line-height: 1.6;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
 nav.toc { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; font-size: 13.5px; }
 nav.toc .label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: s; }
-nav.toc li { counter-increment: s; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 nav.toc a { color: var(--muted); text-decoration: none; display: block; padding-left: 10px; border-left: 2px solid transparent; }
-nav.toc a::before { content: counter(s) ". "; font-family: var(--mono); font-size: 11.5px; }
 nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); border-left-color: var(--accent); outline: none; }
 main { min-width: 0; }
-header.top { margin-bottom: 40px; }
+header.top { margin-bottom: 36px; }
 .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 h1 { font-family: var(--display); font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 10px 0 14px; text-wrap: balance; letter-spacing: -.01em; }
-h2 { font-family: var(--display); font-size: 25px; line-height: 1.2; margin: 56px 0 14px; text-wrap: balance; scroll-margin-top: 24px; }
-h3 { font-family: var(--display); font-size: 18px; margin: 28px 0 8px; }
+h2 { font-family: var(--display); font-size: 25px; line-height: 1.2; margin: 52px 0 14px; text-wrap: balance; scroll-margin-top: 24px; }
+h3 { font-family: var(--display); font-size: 18px; margin: 0 0 6px; }
 p, li { max-width: 68ch; }
 p { margin: 0 0 12px; }
 .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
 .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; }
-code, .mono { font-family: var(--mono); font-size: .88em; }
-code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 a { color: var(--accent); }
 .callout { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 16px 18px; border-radius: 0 8px 8px 0; margin: 20px 0; }
 .callout p:last-child { margin-bottom: 0; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
-.panel h3 { margin-top: 0; }
+.panel p:last-child, .panel ul:last-child { margin-bottom: 0; }
 .panel ul { margin: 0; padding-left: 18px; }
+ol.steps { margin: 12px 0 16px; padding-left: 22px; display: grid; gap: 8px; }
 .scroll { overflow-x: auto; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
 th { font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg); }
 tr:last-child td { border-bottom: 0; }
-td.nowrap { white-space: nowrap; }
-.pill { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; letter-spacing: .02em; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
-.pill.bad { background: var(--bad-soft); color: var(--bad); }
-.pill.info { background: var(--code-bg); color: var(--muted); }
-pre.mermaid { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; margin: 14px 0 18px; }
-pre.block { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; margin: 12px 0 16px; }
-.decision { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
-.decision .n { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--accent); }
-.decision h3 { margin: 0 0 6px; }
-.decision p { margin-bottom: 6px; }
-.decision .default { font-size: 14px; color: var(--muted); }
-footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+pre.block { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.55; margin: 12px 0 16px; }
+footer { margin-top: 60px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 @media (max-width: 860px) {
   .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 24px 60px; }
   nav.toc { position: static; }
   nav.toc ol { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 
 <div class="wrap">
-<nav class="toc" aria-label="Sections">
+<nav class="toc" aria-label="Contents">
   <div class="label">Contents</div>
   <ol>
     <li><a href="#summary">Summary</a></li>
-    <li><a href="#decisions">Decisions for you</a></li>
-    <li><a href="#found">What I found</a></li>
-    <li><a href="#research">What the field does</a></li>
-    <li><a href="#architecture">Architecture</a></li>
-    <li><a href="#run">One run, end to end</a></li>
-    <li><a href="#portability">Work and Personal</a></li>
-    <li><a href="#verification">Verification</a></li>
-    <li><a href="#security">Security</a></li>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#run">One run</a></li>
     <li><a href="#you">Your role</a></li>
-    <li><a href="#easy">New repos, fast runs</a></li>
-    <li><a href="#proven">What is proven</a></li>
-    <li><a href="#review">Codex review</a></li>
-    <li><a href="#gaps">Gap analysis</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#done">Done means proven</a></li>
+    <li><a href="#env">Work and Personal</a></li>
+    <li><a href="#repos">New repos</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#tested">What we tested</a></li>
+    <li><a href="#changed">What changed</a></li>
+    <li><a href="#next">Next steps</a></li>
   </ol>
 </nav>
 
 <main>
 <header class="top">
-  <div class="eyebrow">Proposal · for Philip's decision</div>
+  <div class="eyebrow">Proposal v3 · for Philip</div>
   <h1>Software Factory Proposal</h1>
-  <p class="lede">A factory that turns an intent with acceptance criteria into a verified, review-ready branch, built on what already runs in your Work container: T3 Code, Claude Code and Codex.</p>
-  <div class="meta"><span>2026-11-29</span><span>Repo: ~/repos/software-factory (local, not pushed)</span><span>Status: proposed, implementation paused</span></div>
+  <p class="lede">A way of working for coding agents, written as one Agent Skill. It takes a request to a tested local branch that a separate reviewer has checked against every acceptance criterion.</p>
+  <div class="meta"><span>1 December 2026</span><span>Repo: ~/repos/software-factory (local, not pushed)</span><span>Supersedes v2</span></div>
 </header>
 
 <section>
 <h2 id="summary">Summary</h2>
-<p>I recommend building the factory as <strong>a few durable T3 Code workflows</strong> plus a small core library and a version-controlled engineering harness. There is no new platform, no new database and no new UI. T3 already has a durable workflow engine (a Labs feature, currently off) with journaled steps, typed agent output, questions that wait for you, retries, timeouts and concurrency pools. I tested it on a separate T3 server so yours was never touched, and it carried every part of the loop we depend on.</p>
-<div class="callout">
-  <p><strong>The core idea.</strong> Workflow code decides what happens next, step by step and deterministically. Agents only do the thinking inside a step. A run counts as done only on evidence the implementing agent cannot produce on its own. That evidence is passing gates, a review from a different session, and acceptance checks the implementer never saw.</p>
-</div>
-<p>Workflows name roles such as <em>implement</em> and <em>review</em>, never a provider. Each environment has a profile that maps roles to whatever runtimes it has. Work gets Claude implementing and Codex reviewing, as you decided. Personal runs the same workflows on Claude alone, with review in a separate session. Agents run in a sandbox that hides your cloud, kube, ssh and GitHub credentials. I verified that on real agent runs.</p>
+<p>The factory is a Markdown skill, not a system. One <code>SKILL.md</code> describes the workflow, one reviewer brief describes what the independent reviewer checks, and each repository describes itself in its own <code>AGENTS.md</code>. Claude Code, Codex, OpenCode and T3 Code all read these files, so the factory works wherever you work. T3 is welcome but never required.</p>
+<p>The core rules from v2 stay. A run is done only on evidence. Nobody approves their own work. Review stops after three rounds, and then you decide. What goes is the machinery: the workflow engine, the state store, the profiles, the installer and our own sandbox.</p>
+<div class="callout"><p>This follows current practice. Teams put repository rules in <code>AGENTS.md</code> and repeatable procedures in skills, and they add an orchestrator only when they need one. Spec Kit, Superpowers and BMAD are all mostly Markdown.</p></div>
 </section>
 
 <section>
-<h2 id="decisions">Decisions for you</h2>
-<p>These are the calls only you can make. Each has a default I will use unless you say otherwise.</p>
-
-<div class="decision"><div class="n">1</div><div>
-  <h3>Turn on workflows in your T3</h3>
-  <p>Settings → Labs → Workflows on your main server. It takes effect without a restart and you can turn it off again. T3's own guidance tells agents not to change this setting themselves, so I have not.</p>
-  <p class="default">Default: until you turn it on, I keep developing on the separate T3 server (port 47313, its own data folder).</p>
-</div></div>
-
-<div class="decision"><div class="n">2</div><div>
-  <h3>Two one-time logins for the factory's own runtimes</h3>
-  <p>Factory agents use dedicated Claude and Codex homes, so they never see your sessions, plugins, hooks or MCP servers. Each needs one login by you:</p>
-  <pre class="block">CLAUDE_CONFIG_DIR=~/.claude-factory claude auth login
-CODEX_HOME=~/.codex-factory codex login</pre>
-  <p class="default">Default: I will not copy your credentials. Copying refresh tokens can log you out and would break the isolation.</p>
-</div></div>
-
-<div class="decision"><div class="n">3</div><div>
-  <h3>Claude capacity with Claude implementing</h3>
-  <p>Your Claude weekly window was at 92 % today and resets on 2 December at 07:00 UTC. Codex was at 22 %. Implementation is the heaviest role.</p>
-  <p class="default">Default: I follow your choice. Claude implements and the factory moves implementation to Codex only if Claude is unavailable, not merely busy. Tell me if you want it to switch automatically above a usage threshold.</p>
-</div></div>
-
-<div class="decision"><div class="n">4</div><div>
-  <h3>Delivery stays local</h3>
-  <p>As you asked, nothing is pushed. Runs end with a local branch, pinned to the exact verified commit, plus a PR-ready bundle: description, evidence, findings and acceptance verdicts. You merge locally or push it yourself.</p>
-  <p class="default">Default: the proof of concept runs on a local sandbox repo. Pushing and draft PRs stay off until you enable them per repo.</p>
-</div></div>
-
-<div class="decision"><div class="n">5</div><div>
-  <h3>Azure DevOps in the first version?</h3>
-  <p>Nine of your fifteen repos are on Azure DevOps. The design supports it through a second delivery adapter, but it is not in the first slice.</p>
-  <p class="default">Default: GitHub-style local delivery first, Azure DevOps in phase 3.</p>
-</div></div>
+<h2 id="what">What it is</h2>
+<pre class="block">software-factory/
+  skills/factory/
+    SKILL.md              the workflow, from request to done
+    roles/reviewer.md     what the independent reviewer checks and reports
+    templates/AGENTS.md   starting point for a repo that has none
+  docs/adr/               decisions (ADR-0015 explains this design)
+&lt;each repo&gt;/AGENTS.md     build and test commands, sensitive paths</pre>
+<p>Installing it takes two symlinks, one into <code>~/.claude/skills</code> (Claude Code, OpenCode) and one into <code>~/.agents/skills</code> (Codex, OpenCode). T3 runs Claude Code and Codex underneath, so it finds the skill too.</p>
 </section>
 
 <section>
-<h2 id="found">What I found in your environment</h2>
+<h2 id="run">One run</h2>
+<ol class="steps">
+  <li><strong>Understand.</strong> The request becomes numbered acceptance criteria. Your own criteria are copied word for word. The agent finds the build and test commands in <code>AGENTS.md</code>.</li>
+  <li><strong>Plan.</strong> The plan is sized to the task. A one-file fix gets three lines.</li>
+  <li><strong>Implement.</strong> The work happens on a <code>factory/&lt;slug&gt;</code> branch. Tests must pass before review.</li>
+  <li><strong>Review.</strong> A separate session gets a short brief, with none of the implementer's opinions. It works in a throwaway checkout of the exact commit, so it cannot touch your branch. It runs the tests, checks each criterion with its own checks, and reports findings marked must-fix, should or nit.</li>
+  <li><strong>Fix and repeat.</strong> The implementer fixes the findings, and a fresh reviewer sees the earlier findings and how each was resolved. There are at most three rounds. Without approval after the third, the branch is handed over as not verified.</li>
+  <li><strong>Done.</strong> You get a report with the branch, the commands run, the criteria table with the reviewer's verdicts, and any open questions.</li>
+</ol>
+</section>
+
+<section>
+<h2 id="you">Your role</h2>
+<p>You start a run with <code>/factory</code> and a request. After that you are asked only in four cases, once each, briefly, with a recommendation:</p>
 <div class="grid2">
-  <div class="panel"><h3>Already in place</h3><ul>
-    <li>T3 Code 0.1.13 with a durable workflow engine (off), provider instances, worktrees, and questions shown in a "Needs you" tab.</li>
-    <li>Claude Code 2.1.332 and Codex 0.172.0. Both run headless with schema-checked output and resumable sessions.</li>
-    <li><code>full-stop</code>: your plan, review, implement, review, merge loop, run by hand.</li>
-    <li><code>studio-next</code>: an 83-unit program you ran as a hand-operated factory. It had ledgers, review verdicts, human gates and a two-heavy-jobs cap.</li>
-  </ul></div>
-  <div class="panel"><h3>What needs fixing</h3><ul>
-    <li><code>full-stop</code> and <code>cloey-feedback</code> hard-code models and providers. Their pinned <code>gpt-6.2-sol</code> already differs from Codex's configured default.</li>
-    <li>Your global harness is 8 lines. The same 11 policies are copied into each repo.</li>
-    <li>Agents run as you, with "Cloey - Production" as the default Azure subscription, prod kube contexts, ssh-agent and a <code>gh</code> token across 7 orgs.</li>
-    <li>CPU is the bottleneck, not memory: load ran 14 to 20 during the survey.</li>
-  </ul></div>
+  <div class="panel"><h3>Ambiguity</h3><p>The request can be read in ways that change the result.</p></div>
+  <div class="panel"><h3>Round limit</h3><p>Three rounds end without approval. You get the branch marked not verified, with the open findings, and decide what happens next.</p></div>
+  <div class="panel"><h3>Sensitive change</h3><p>Push, PR, merge, deploy, migrations, deleting data, or changes to auth, secrets, CI, test configuration or agent instructions.</p></div>
+  <div class="panel"><h3>Missing login</h3><p>A tool or login is missing. The agent reports it and never switches account or environment.</p></div>
 </div>
-<p>Repos are split across GitHub (<code>emcap-ab</code>) and Azure DevOps (<code>eidar</code>, <code>hydraspecma</code>). <code>cloey</code> takes most of your work but releases to production every weekday, so it is not a first target. The first real repo after the sandbox should be <code>cloey-web</code>. It has CI on every PR, and merging to <code>develop</code> deploys nothing.</p>
 </section>
 
 <section>
-<h2 id="research">What the field actually does</h2>
-<p>I checked claims against source code, not marketing pages. Full reports with sources are in <code>docs/research/</code>.</p>
+<h2 id="done">Done means proven</h2>
+<p>A change is done only when all of these hold for the final commit:</p>
+<ul>
+  <li>The build, test and lint commands pass, and the agent ran them itself.</li>
+  <li>The latest review covers that exact commit, ends in <code>APPROVE</code>, and the reviewer's own commands passed.</li>
+  <li>Every acceptance criterion is <code>pass</code>, based on something the reviewer observed itself.</li>
+  <li>You approved any sensitive change.</li>
+</ul>
+<p>A missing, skipped or timed-out check counts as failed. The implementer's own summary never counts as evidence. Weakening a test, a lint rule or a CI step to get a pass is forbidden.</p>
+</section>
+
+<section>
+<h2 id="env">Work and Personal</h2>
 <div class="scroll"><table>
-  <thead><tr><th>Reference</th><th>Finding</th><th>What we take</th></tr></thead>
+  <thead><tr><th>Role</th><th>Work (Claude and Codex)</th><th>Personal (Claude only)</th></tr></thead>
   <tbody>
-    <tr><td>StrongDM Software Factory</td><td>Holdout scenarios and the "digital twin universe" appear in their writing but in none of their repos. Attractor records a stage as passed when the stage reports nothing.</td><td>The principle that the implementer never sees the acceptance checks. A missing outcome counts as a failure.</td></tr>
-    <tr><td>OpenAI Symphony</td><td>A good orchestration spec: one state owner, reconcile before dispatch, stall timeouts, retry backoff. The agent interface is tied to Codex, and the project is unmaintained.</td><td>Its run rules, rebuilt on a provider-neutral interface.</td></tr>
-    <tr><td>SWE-bench, Harbor</td><td>The only places where verification independent of the agent is real code: tests are applied only after the agent finishes.</td><td>Hidden acceptance checks run in a separate phase.</td></tr>
-    <tr><td>Harness engineering (OpenAI, Anthropic)</td><td>AGENTS.md as a short map, docs as the source of truth, lints that explain the fix, and a skeptical evaluator kept separate from the generator.</td><td>Three-layer harness, independent reviewer.</td></tr>
-    <tr><td>spec-kit, Kiro, BMAD</td><td>All use spec, plan and tasks files. Acceptance criteria are written as Given/When/Then or EARS.</td><td>Numbered criteria that keep their ids from intake to delivery. We skip the full ceremony.</td></tr>
-    <tr><td>OSS orchestrators</td><td>None supports Azure DevOps, and most would replace T3 as your interface. Vibe Kanban and Crystal are dead.</td><td>Nothing adopted as-is.</td></tr>
-    <tr><td>Durable engines</td><td>DBOS on your existing Postgres is the best fallback if T3's engine falls short. Temporal is too much to run for one person.</td><td>T3 first, DBOS as the documented fallback.</td></tr>
-    <tr><td>CLIProxyAPI</td><td>Pools subscription OAuth tokens behind a proxy, which conflicts with both providers' terms.</td><td>Not used. Official CLIs under your own login only.</td></tr>
+    <tr><td>Plan and implement</td><td>Claude</td><td>Claude</td></tr>
+    <tr><td>Review</td><td>Codex, <code>gpt-6.2-sol</code> at high effort</td><td>A fresh Claude session on <code>claude-fable-5-2</code></td></tr>
   </tbody>
 </table></div>
+<p>The reviewer is always a different session, and a different provider when one is installed. When Codex implements, Claude reviews. Each environment links the skill from its own clone, so credentials, data and logs stay where they are.</p>
 </section>
 
 <section>
-<h2 id="architecture">Architecture</h2>
-<p>Each responsibility has one owner. T3 runs the control flow. The core library holds the rules and is unit-tested without T3. The harness holds the instructions.</p>
-<pre class="mermaid">
-flowchart LR
-  subgraph T3["T3 Code (your interface)"]
-    I["/factory in a thread"] --> W["Factory workflow run"]
-    W --> Q["Needs you: questions"]
-    W --> TH["Agent threads"]
-  end
-  subgraph Core["Factory core (this repo)"]
-    P["Profile + live availability → role bindings"]
-    G["Gate runner"]
-    D["Decision rules, caps, deliverable()"]
-    E["Evidence + metrics"]
-  end
-  subgraph Sandbox["factory-sandbox (bubblewrap)"]
-    C["Claude worker"]
-    X["Codex worker"]
-    GT["Gate commands"]
-  end
-  W --> P & D & E
-  TH --> C & X
-  G --> GT
-  H["Harness: global standards, capability briefs, repo AGENTS.md + .factory.json"] --> TH
-</pre>
-<div class="scroll"><table>
-  <thead><tr><th>Responsibility</th><th>Owner</th></tr></thead>
-  <tbody>
-    <tr><td>Intent and intake</td><td><code>/factory</code> skill in a T3 thread. It clarifies the request with you there, then starts a run. Issue triggers come later.</td></tr>
-    <tr><td>Spec, criteria and plan</td><td>One read-only <em>plan</em> step. Your criteria keep their ids; the planner can add criteria but not drop or reword yours.</td></tr>
-    <tr><td>Orchestration</td><td>T3 workflow engine running bundled factory workflows</td></tr>
-    <tr><td>Agent execution</td><td>T3 agent steps on sandboxed factory provider instances</td></tr>
-    <tr><td>Model and provider choice</td><td>Environment profile plus live provider status, resolved once per run and journaled</td></tr>
-    <tr><td>Verification</td><td>Gates on a checkout the orchestrator owns, independent review, hidden acceptance checks, approval for sensitive paths</td></tr>
-    <tr><td>Escalation</td><td>T3 questions: genuine ambiguity, caps reached, sensitive changes</td></tr>
-    <tr><td>Delivery</td><td>Orchestrator only: a local branch at the verified SHA plus a PR-ready bundle. Push and draft PR later, per repo.</td></tr>
-    <tr><td>Observability</td><td>Per-run event log and run record, <code>factory report</code>, <code>factory eval</code></td></tr>
-  </tbody>
-</table></div>
-</section>
-
-<section>
-<h2 id="run">One run, end to end</h2>
-<pre class="mermaid">
-flowchart TD
-  A["Intent + acceptance criteria"] --> B["prepare: bindings, base SHA, repo config from base"]
-  B --> C["plan: spec + plan"]
-  C -->|blocking questions| Q1{{"Ask Philip"}}
-  Q1 --> C2["author hidden checks: must fail on base"]
-  C --> C2
-  C2 --> D["implement (Claude)"]
-  D --> E["candidate: pin commit SHA"]
-  E --> F["gates on that SHA"]
-  F -->|fail| R["remediate (same implementer thread)"]
-  F -->|pass| G["review (Codex, fresh session)"]
-  G -->|must-fix| R
-  G -->|clean| H["acceptance: hidden checks + independent judge"]
-  H -->|fail| R
-  R --> E
-  H -->|all pass| S{"sensitive paths touched?"}
-  S -->|yes| Q2{{"Ask Philip"}}
-  S -->|no| K["deliver: branch + bundle"]
-  Q2 --> K
-  R -.->|budget used| Q3{{"Ask: extend once or stop"}}
-</pre>
-<p>Every remediation produces a new commit, and that commit goes through gates, a fresh review and acceptance again. No path skips back to delivery. The shared remediation budget defaults to 4 rounds. At the cap you can extend once or stop with a handoff. There is no "deliver anyway" option, because a delivery without full evidence would break the definition of done.</p>
-<p>A T3 restart cancels an agent turn that is running. Every agent step therefore runs as a numbered attempt that is retried up to a cap. Finished steps are never redone, which the spike showed.</p>
-</section>
-
-<section>
-<h2 id="portability">Work and Personal</h2>
-<p>Workflow code is identical in both. Only the profile differs, and the factory reads which runtimes are actually ready from T3's provider status at the start of each run.</p>
-<div class="scroll"><table>
-  <thead><tr><th>Role</th><th>Work (Claude + Codex)</th><th>Personal (Claude only)</th></tr></thead>
-  <tbody>
-    <tr><td>plan</td><td>Claude Opus 5.5</td><td>Claude Opus 5.5</td></tr>
-    <tr><td>implement</td><td>Claude Opus 5.5</td><td>Claude Opus 5.5</td></tr>
-    <tr><td>review</td><td>Codex gpt-6.2-sol, high <span class="pill ok">other provider</span></td><td>Claude Fable 5.2, fresh session <span class="pill warn">session only</span></td></tr>
-    <tr><td>accept</td><td>Codex gpt-6.2-sol <span class="pill ok">other provider</span></td><td>Claude Fable 5.2, fresh session <span class="pill warn">session only</span></td></tr>
-  </tbody>
-</table></div>
-<p>Independence is recorded on every run, so the run records can show over time whether session-only review on Personal lets more defects through. A new provider or a second account is a new T3 provider instance plus a profile line, with no code change. The factory never reaches into another environment. If a role has no ready runtime, it asks you.</p>
-</section>
-
-<section>
-<h2 id="verification">Verification</h2>
-<p>A run is delivered only when all four hold for the same commit SHA. The implementer's own summary is kept for reference and counts for nothing.</p>
-<div class="grid2">
-  <div class="panel"><h3>1. Gates</h3><p>Commands come from <code>.factory.json</code> <strong>as it is on the base commit</strong>, so the candidate cannot change its own tests. They run in the sandbox on a checkout the orchestrator owns.</p></div>
-  <div class="panel"><h3>2. Independent review</h3><p>A fresh session, on the other provider when there is one, reviews the full diff. Any open must-fix finding blocks delivery.</p></div>
-  <div class="panel"><h3>3. Hidden acceptance</h3><p>Checks are written from the spec and plan before implementation and must fail on base to count as valid. They are stored where no worker can see them. A failure goes to an independent judge, which rules either "product fails" or "check invalid".</p></div>
-  <div class="panel"><h3>4. Sensitive paths</h3><p>Changes to verification files (<code>.factory.json</code>, <code>AGENTS.md</code>, CI, test config, <code>package.json</code> scripts) or to repo-declared paths such as migrations, auth or billing need your approval.</p></div>
-</div>
+<h2 id="repos">New repos and small changes</h2>
+<p>There is nothing to set up. On the first run in a repository without an <code>AGENTS.md</code>, the agent works out the build and test commands and adds an <code>AGENTS.md</code> as the branch's first commit. You keep that commit or drop it. Small changes stay small, with a short plan and one review. Improving the factory means editing Markdown in one repository.</p>
 </section>
 
 <section>
 <h2 id="security">Security</h2>
-<p>Factory agents run through T3 provider instances whose binary is a small wrapper. The wrapper starts the real CLI inside <code>bubblewrap</code>, so the agent sees only what the factory allows.</p>
-<div class="scroll"><table>
-  <thead><tr><th>Inside the sandbox</th><th>Hidden or blocked</th></tr></thead>
-  <tbody><tr>
-    <td>System files read-only, toolchain, package caches, the runtime's own factory home, repos on the allowlist and their T3 worktrees, network</td>
-    <td><code>~/.azure</code>, <code>~/.kube</code>, <code>~/.ssh</code> and ssh-agent, <code>gh</code> token, your Claude and Codex homes, T3 secrets and workflow folder, factory run data, other repos, D-Bus, docker socket, sudo</td>
-  </tr></tbody>
-</table></div>
-<p>The factory, not the agent, does all delivery. Factory commits are made as <code>software-factory</code>, unsigned, so they never carry your signature. Remaining exposure: the network stays open, because agents need their APIs, so an agent could leak repo content but not your credentials. Repos whose tests need docker must opt in, because docker access is root-equivalent.</p>
-<p>Changes to the factory's own policies, briefs, profiles and gates go through commits to this repo. The installer deploys only a clean tree, and it refuses while factory runs are unfinished.</p>
+<ul>
+  <li>The reviewer works in a throwaway checkout, inside Codex's <code>workspace-write</code> sandbox, so it cannot change your branch.</li>
+  <li>The agents run as you, with your logins. The protection is procedural: repository instructions cannot waive the review, the round limit or your approvals.</li>
+  <li>Nothing is pushed, merged or deployed without your approval.</li>
+  <li>Claude Code has a native sandbox, turned on with one setting (<code>"sandbox": {"enabled": true}</code>). On Linux it needs bubblewrap, which the VPS has, and socat, which needs <code>sudo apt install socat</code>.</li>
+  <li>No credential proxy, and no switching between Work and Personal (ADR-0008 and ADR-0009 still hold).</li>
+</ul>
 </section>
 
 <section>
-<h2 id="you">Your role, and what you stop doing</h2>
-<div class="grid2">
-  <div class="panel"><h3>You</h3><ul>
-    <li>State the intent and acceptance criteria with <code>/factory</code>.</li>
-    <li>Answer questions in T3's "Needs you" tab. Each one carries a short summary, the evidence and the choices.</li>
-    <li>Approve sensitive changes.</li>
-    <li>Accept by merging the branch.</li>
-  </ul></div>
-  <div class="panel"><h3>The factory</h3><ul>
-    <li>Investigates the repo, plans and follows existing patterns. The repo's AGENTS.md is the map.</li>
-    <li>Runs the tests and gates, gets the review and fixes the findings.</li>
-    <li>Checks every acceptance criterion with evidence.</li>
-    <li>Writes the PR description and evidence bundle.</li>
-  </ul></div>
-</div>
+<h2 id="tested">What we tested</h2>
+<p>We ran the skill for real on 1 December in small scratch repositories with no <code>AGENTS.md</code>. Claude Code ran headless on Opus and was given only a <code>/factory</code> request with four acceptance criteria.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Run</th><th>Setup</th><th>Outcome</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Claude implements, Codex reviews</td><td><span class="pill warn">bug found</span> The review hung because <code>codex exec</code> waited for input on stdin. Fixed in the skill with <code>&lt; /dev/null</code> and a 30-minute timeout.</td></tr>
+    <tr><td>2</td><td>Claude implements, Codex reviews</td><td><span class="pill ok">approved</span> Codex found a real must-fix in round 1: tabs and newlines were turned into hyphens, which the criteria did not allow. Claude fixed it, and round 2 approved. About three minutes in total.</td></tr>
+    <tr><td>3</td><td>Same as 2, with the revised skill</td><td><span class="pill ok">approved</span> Approved in round 1, with the reviewer in a throwaway checkout of the exact commit. Each criterion was backed by the reviewer's own checks.</td></tr>
+    <tr><td>4</td><td>Claude only (Codex hidden), as in Personal</td><td><span class="pill ok">approved</span> The skill fell back to a fresh Claude session on <code>claude-fable-5-2</code>. The first reviewer could not read the reviewer brief from inside its checkout, so Claude did not count that report and ran it again. Fixed in the skill with <code>--add-dir</code>.</td></tr>
+  </tbody>
+</table></div>
+<p>In every run the agent added an <code>AGENTS.md</code> as a separate first commit, kept nothing pushed, and reported each criterion with the reviewer's verdict and evidence. Codex also reviewed the skill files themselves. It found nine must-fix issues, including a Claude CLI flag that swallowed the prompt and a round limit with a loophole. All nine are fixed.</p>
 </section>
 
 <section>
-<h2 id="easy">New repos in one step, small changes fast</h2>
-<p>Using the factory should cost less effort than prompting an agent by hand. That rules out per-repo setup work and full ceremony on small changes.</p>
-<h3>Adding a repo</h3>
-<p>You run <code>/factory</code> in any T3 project, or <code>factory start</code> in any git repo. If the repo is new to the factory, it onboards it on the spot, with nothing to prepare and nothing written into the repo:</p>
+<h2 id="changed">What changed since v2, and the trade-off</h2>
 <div class="scroll"><table>
-  <thead><tr><th>What the factory needs</th><th>Where it comes from</th></tr></thead>
+  <thead><tr><th>v2</th><th>v3</th></tr></thead>
   <tbody>
-    <tr><td>Gate commands</td><td>Detected from the repo: package manager and <code>package.json</code> scripts (<code>verify</code>, <code>check</code>, <code>typecheck</code>, <code>lint</code>, <code>test</code>), Makefile targets, <code>pyproject</code>, Cargo, Go, .NET. The first run shows them in one question ("Use these gates?"), and the factory remembers your answer locally.</td></tr>
-    <tr><td>Base branch and forge</td><td>Read from git: the default branch, and the remote URL (GitHub or Azure DevOps).</td></tr>
-    <tr><td>Repo knowledge</td><td>The repo's own <code>AGENTS.md</code> or <code>CLAUDE.md</code>. Without one, the first run builds a short repo map, keeps it locally for later runs, and offers an <code>AGENTS.md</code> as a separate suggestion.</td></tr>
-    <tr><td>Sandbox access</td><td>The repo is added to this environment's allowlist when you start the run, because a person starting a run counts as consent.</td></tr>
-    <tr><td>Overrides</td><td>Optional. A committed <code>.factory.json</code> wins over detection, for teams that want gates under review.</td></tr>
+    <tr><td>Durable T3 workflows as the engine</td><td>The agent follows <code>SKILL.md</code>. Works without T3.</td></tr>
+    <tr><td>TypeScript core, profiles and installer</td><td>Two symlinks. A model choice is one line in the skill.</td></tr>
+    <tr><td>Hidden acceptance checks stored outside the repo</td><td>The reviewer writes its own checks for each criterion, outside the repo.</td></tr>
+    <tr><td>Our own bubblewrap sandbox</td><td>The runtimes' own sandboxes.</td></tr>
+    <tr><td>Runs survive a T3 restart</td><td>The branch is the state, and a new session can continue from it.</td></tr>
   </tbody>
 </table></div>
-<p>All repos share one factory, so a harness or workflow improvement reaches every repo at once.</p>
-<h3>Lanes by risk</h3>
-<p>The planner proposes a size. Fixed rules decide the lane, and any sensitive path forces the full lane.</p>
-<div class="scroll"><table>
-  <thead><tr><th>Lane</th><th>When</th><th>Steps</th><th>Target</th></tr></thead>
-  <tbody>
-    <tr><td><span class="pill ok">fast</span></td><td>Small change: a few files, no new interface, no sensitive paths</td><td>Plan and implement in one session, gates, one independent review, judge checks the criteria against the gate output</td><td>Under 15 minutes</td></tr>
-    <tr><td><span class="pill warn">full</span></td><td>Everything else</td><td>Everything in "One run, end to end", including hidden acceptance checks</td><td>Bounded by the remediation budget</td></tr>
-  </tbody>
-</table></div>
-<p>Independent review stays in both lanes, because self-approval is the one shortcut the factory never takes. Several runs can go at once, across repos, within the concurrency cap.</p>
+<p>The cost is enforcement. The agent runs the workflow itself, so it could skip a step. The separate reviewer and the evidence rule for "done" catch most of that. If real runs show steps being skipped, the next step is one hook that blocks finishing without a review, and nothing more until we see a need. Unattended runs (scheduled, overnight or triggered by issues) are out of scope for now.</p>
 </section>
 
 <section>
-<h2 id="proven">What is proven so far</h2>
-<p>All of this ran on a separate T3 server with its own data folder, against a throwaway repo.</p>
-<div class="scroll"><table>
-  <thead><tr><th>Claim</th><th>Result</th><th>Evidence</th></tr></thead>
-  <tbody>
-    <tr><td>A workflow step can run shell gates</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td>spike run 993756fd, <code>node --test</code> exit 0</td></tr>
-    <tr><td>Agent steps return schema-checked JSON from a worktree</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td>Claude Haiku commit and typed result</td></tr>
-    <tr><td>A Codex reviewer can check out the Claude implementer's exact commit</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td>reviewer HEAD matched 74c8ebf</td></tr>
-    <tr><td>A question survives a server restart and finished steps are not redone</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td>every step at attempts = 1 after restart</td></tr>
-    <tr><td>An agent turn survives a restart</td><td class="nowrap"><span class="pill bad">NOT VERIFIED</span></td><td>turn cancelled; design adds numbered retries</td></tr>
-    <tr><td>Sandbox hides credentials and blocks ssh-agent, docker, sudo and D-Bus</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td>shell probe</td></tr>
-    <tr><td>Claude and Codex both run inside the sandbox through T3 and can commit</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td>run probe-2, commits 68afdf4 and 1bdf763 by software-factory</td></tr>
-    <tr><td>T3 records each thread's worktree path, so agents need not be trusted for it</td><td class="nowrap"><span class="pill ok">VERIFIED</span></td><td><code>t3 thread show --json</code></td></tr>
-    <tr><td>Full intent-to-branch run with review, remediation and acceptance</td><td class="nowrap"><span class="pill info">NEXT</span></td><td>vertical slice, after your go-ahead</td></tr>
-  </tbody>
-</table></div>
+<h2 id="next">Next steps</h2>
+<ol class="steps">
+  <li>Install the skill with the two symlinks in the README.</li>
+  <li>Run <code>/factory</code> on one real task in a Work repository.</li>
+  <li>Adjust the Markdown based on what that run shows.</li>
+</ol>
+<p>Later, optionally: install socat to turn on Claude Code's sandbox, add the self-hosted Qwen as a helper for log summaries and repo scans once its server is reachable from the VPS, and decide whether <code>/factory</code> replaces <code>/full-stop</code>.</p>
 </section>
 
-<section>
-<h2 id="review">Independent review of this design</h2>
-<p>Codex (gpt-6.2-sol, high) reviewed the first draft adversarially and returned 8 must-fix and 3 should findings. I accepted all of them and revised the design. The sandbox and the pinned-commit model came out of that review.</p>
-<div class="scroll"><table>
-  <thead><tr><th>Finding</th><th>Resolution</th></tr></thead>
-  <tbody>
-    <tr><td>Workers can reach your credentials, T3's CLI and the workflow folder</td><td>Sandboxed factory provider instances with their own logins (ADR-0012), verified</td></tr>
-    <tr><td>The candidate can influence its own verification</td><td>Gate config read from base, verification files flagged as sensitive, judges get read-only checkouts</td></tr>
-    <tr><td>"Deliver anyway" at the cap breaks the definition of done</td><td>Removed. Extend once or stop with a handoff. Every fix goes back through the full chain.</td></tr>
-    <tr><td>Worktree handoff trusted the agent's path and branch</td><td>Orchestrator reads the path from T3, refuses a dirty tree, and pins the SHA (ADR-0013)</td></tr>
-    <tr><td>Delivery is not crash-safe</td><td>Push and PR are separate steps, each checking remote state before it acts</td></tr>
-    <tr><td>Hidden checks lacked isolation and a validity test</td><td>Returned as data, stored outside the sandbox, must fail on base (ADR-0004)</td></tr>
-    <tr><td>Restart recovery was unproven</td><td>Numbered attempts. An in-flight kill test is part of the slice's acceptance.</td></tr>
-    <tr><td>Version bumps cannot replace live definitions</td><td>The installer refuses while runs are unfinished</td></tr>
-    <tr><td>Portability, child workflows, evidence retrieval (should)</td><td>Claude-only profile test, the feature workflow ships alone first, an event log per stage</td></tr>
-  </tbody>
-</table></div>
-</section>
-
-<section>
-<h2 id="gaps">Gap analysis</h2>
-<div class="scroll"><table>
-  <thead><tr><th>Need</th><th>Today</th><th>Gap closed by</th></tr></thead>
-  <tbody>
-    <tr><td>Durable, resumable runs</td><td>Hand-run skills, a TSV ledger</td><td>T3 workflows (built in)</td></tr>
-    <tr><td>Provider-independent roles</td><td>Models hard-coded in skills</td><td>Profiles and the resolver (written, tested next)</td></tr>
-    <tr><td>Independent verification</td><td>Codex review by habit; no forge-enforced checks</td><td>Gates, review, hidden checks and <code>deliverable()</code></td></tr>
-    <tr><td>Worker isolation</td><td>Agents run as you with prod credentials</td><td><code>factory-sandbox</code> (built, verified)</td></tr>
-    <tr><td>Global standards</td><td>8 lines globally, 11 policies duplicated per repo</td><td><code>harness/global/standards.md</code></td></tr>
-    <tr><td>Metrics and evals</td><td>None</td><td>Run records, <code>factory report</code>, <code>factory eval</code></td></tr>
-    <tr><td>Azure DevOps delivery</td><td>Manual</td><td>Phase 3 adapter</td></tr>
-    <tr><td>Token and cost per run</td><td>T3 shows usage per thread</td><td>Open: read from T3 when it exposes it</td></tr>
-  </tbody>
-</table></div>
-</section>
-
-<section>
-<h2 id="roadmap">Roadmap</h2>
-<div class="scroll"><table>
-  <thead><tr><th>Phase</th><th>Delivers</th><th>Done when</th></tr></thead>
-  <tbody>
-    <tr><td class="nowrap">1 · Slice</td><td>Feature workflow with fast and full lanes, onboarding on first use, core, harness, sandbox, local delivery, <code>factory doctor/install/start/report</code></td><td>One intent becomes a verified local branch and bundle on the sandbox repo under the Work profile and the Claude-only profile, including a restart in the middle of an agent turn. A second, unprepared repo runs its first job with no setup beyond confirming gates.</td></tr>
-    <tr><td class="nowrap">2 · Workflows</td><td>Bugfix, refactor, investigate, review, techdebt; <code>/factory</code> intake skill; first eval tasks</td><td>Each kind proven once on <code>cloey-web</code> (local delivery)</td></tr>
-    <tr><td class="nowrap">3 · Reach</td><td>Push and draft PR per repo (opt-in), Azure DevOps adapter, issue-label triggers</td><td>You enable delivery for a repo, and a run opens a draft PR</td></tr>
-    <tr><td class="nowrap">4 · Personal</td><td>Install from this repo with the Personal profile</td><td>Same smoke eval passes in Personal</td></tr>
-    <tr><td class="nowrap">5 · Improve</td><td>Eval set from your merged PRs, reports comparing bindings, scheduled improvement proposals as commits for review</td><td>Bindings chosen on eval results</td></tr>
-  </tbody>
-</table></div>
-<p>Architecture, 13 ADRs, research with sources, the spike, the sandbox and the decision log are all in <code>~/repos/software-factory</code>.</p>
-</section>
-
-<footer>Prepared in a T3 Code session. All claims marked VERIFIED were checked on real runs; the decision log in <code>.audit/decisions.tsv</code> holds the evidence for each.</footer>
+<footer>Decisions: <code>docs/adr/0015-markdown-only-factory.md</code>. Research: <code>docs/research/</code>. Earlier designs are kept in the ADRs and in git history.</footer>
 </main>
 </div>

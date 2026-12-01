@@ -1,5 +1,7 @@
 # ADR-0014: Zero-setup repo onboarding and risk-based lanes
 
+> Superseded by [ADR-0015](0015-markdown-only-factory.md) on 2026-12-01. Kept for history.
+
 Status: accepted. Date: 2026-11-29. Requested by Philip: building things must not be cumbersome or
 slow, and new repos must join the same factory easily.
 

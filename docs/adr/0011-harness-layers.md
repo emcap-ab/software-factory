@@ -1,5 +1,7 @@
 # ADR-0011: Harness in three layers, composed per brief
 
+> Superseded by [ADR-0015](0015-markdown-only-factory.md) on 2026-12-01. Kept for history.
+
 Status: accepted. Date: 2026-11-29.
 
 ## Decision
