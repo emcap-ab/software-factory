@@ -1,17 +1,17 @@
 <title>Factory Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=JetBrains+Mono:wght@300;400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;600&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@300;400&display=swap">
 <style>
 /* Layout: one narrow column on deep black, read top to bottom like a sketchbook; white hand-drawn lines carry the diagrams. */
 :root {
   --bg: #0a0a0a; --ink: #f4f1ea; --dim: #a8a49b; --faint: #57544e; --line: rgba(244,241,234,.78);
-  --hand: "Architects Daughter", "Comic Neue", cursive;
-  --display: var(--hand);
-  --body: var(--hand);
+  --hand: "Caveat", "Bradley Hand", cursive;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-weight: 400; font-size: 17px; line-height: 1.7; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-weight: 300; font-size: 17px; line-height: 1.65; }
 .wrap { max-width: 800px; margin: 0 auto; padding-block: 72px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 80px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; color: var(--ink); }
 h1 { font-size: clamp(2.3rem, 6vw, 3.4rem); letter-spacing: -.02em; }
@@ -20,10 +20,10 @@ h3 { font-size: 1.05rem; font-weight: 500; }
 p { margin: 0; max-width: 64ch; }
 strong { font-weight: 600; }
 section { display: grid; gap: 18px; min-width: 0; }
-.note { font-family: var(--hand); font-size: 1.05rem; line-height: 1.2; color: var(--dim); }
+.note { font-family: var(--hand); font-size: 1.55rem; line-height: 1; color: var(--dim); transform: rotate(-1.2deg); transform-origin: left; }
 .lede { font-size: 1.2rem; color: var(--dim); }
 .dim { color: var(--dim); }
-code { font-family: var(--mono); font-size: .82em; color: var(--ink); }
+code { font-family: var(--mono); font-size: .86em; color: var(--ink); border-bottom: 1px dashed var(--faint); }
 a { color: var(--ink); text-decoration-color: var(--faint); text-underline-offset: 3px; }
 a:focus-visible { outline: 1px dashed var(--ink); outline-offset: 3px; }
 
@@ -40,19 +40,17 @@ a:focus-visible { outline: 1px dashed var(--ink); outline-offset: 3px; }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
 .card { display: grid; gap: 6px; align-content: start; min-width: 0; }
-.card .n { font-family: var(--hand); font-size: 1.3rem; line-height: 1; color: var(--dim); }
+.card .n { font-family: var(--hand); font-size: 2rem; line-height: 1; color: var(--dim); }
 .card p { color: var(--dim); font-size: .95rem; }
 .ex { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.ex .tag { font-family: var(--hand); font-size: 1.05rem; }
+.ex .tag { font-family: var(--hand); font-size: 1.5rem; line-height: 1; }
 .ex q { font-family: var(--mono); font-size: .86rem; quotes: none; color: var(--ink); overflow-wrap: anywhere; }
 .ex p { color: var(--dim); font-size: .95rem; }
 
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-th, td { text-align: left; padding: 12px 10px; vertical-align: top; position: relative; }
-th::after, td::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-bottom: 1.2px solid var(--faint); filter: url(#rough); pointer-events: none; }
-th::after { border-bottom-color: var(--line); }
-th { font-family: var(--hand); font-size: 1rem; font-weight: 400; color: var(--dim); }
+th, td { text-align: left; padding: 12px 10px; vertical-align: top; border-bottom: 1px dashed var(--faint); }
+th { font-family: var(--hand); font-size: 1.35rem; font-weight: 400; color: var(--dim); border-bottom: 1px solid var(--line); }
 td:first-child { font-family: var(--display); font-weight: 500; white-space: nowrap; }
 
 ul { margin: 0; padding-left: 1.4rem; display: grid; gap: 8px; max-width: 66ch; }
@@ -61,7 +59,7 @@ ul { margin: 0; padding-left: 1.4rem; display: grid; gap: 8px; max-width: 66ch; 
 .checks li::before { content: ""; position: absolute; left: 2px; top: .3em; width: 17px; height: 17px; border: 1.2px solid var(--line); border-radius: 2px 5px 3px 4px; filter: url(#rough); }
 .never { list-style: none; padding: 0; }
 .never li { padding-left: 34px; position: relative; }
-.never li::before { content: "×"; position: absolute; left: 4px; top: 0; font-family: var(--hand); font-size: 1.2rem; color: var(--dim); }
+.never li::before { content: "×"; position: absolute; left: 4px; top: -.15em; font-family: var(--hand); font-size: 1.7rem; color: var(--dim); }
 pre { font-family: var(--mono); font-weight: 300; font-size: .85rem; line-height: 1.7; margin: 0; overflow-x: auto; white-space: pre; color: var(--ink); }
 hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 </style>
@@ -94,14 +92,14 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
       <g filter="url(#rough)"><use href="#lineStrokes"/></g>
       <g filter="url(#rough2)" opacity=".35"><use href="#lineStrokes"/></g>
       <rect x="0" y="0" width="760" height="200" fill="none"/>
-      <text x="509" y="22" text-anchor="middle" class="hand" font-size="15">at most 3 rounds</text>
-      <g text-anchor="middle" font-family="Architects Daughter, cursive" font-size="13" fill="#f4f1ea">
+      <text x="509" y="22" text-anchor="middle" class="hand" font-size="21">at most 3 rounds</text>
+      <g text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#f4f1ea">
         <text x="58" y="97">1</text><text x="187" y="96">2</text><text x="316" y="97">3</text><text x="445" y="96">4</text><text x="574" y="97">5</text><text x="702" y="96">6</text>
       </g>
-      <g text-anchor="middle" font-family="Architects Daughter, cursive" font-size="15" fill="#f4f1ea">
+      <g text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" fill="#f4f1ea">
         <text x="58" y="140">Understand</text><text x="187" y="140">Plan</text><text x="316" y="140">Build</text><text x="445" y="140">Review</text><text x="574" y="140">Fix</text><text x="702" y="140">Done</text>
       </g>
-      <g text-anchor="middle" class="handdim" font-size="14">
+      <g text-anchor="middle" class="handdim" font-size="19">
         <text x="58" y="166">criteria</text><text x="187" y="166">a plan</text><text x="316" y="166">a commit</text><text x="445" y="166">a report</text><text x="574" y="166">a new commit</text><text x="702" y="166">evidence</text>
       </g>
     </svg>
@@ -145,17 +143,17 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
       </g></defs>
       <g filter="url(#rough)"><use href="#treeStrokes"/></g>
       <g filter="url(#rough2)" opacity=".35"><use href="#treeStrokes"/></g>
-      <g text-anchor="middle" font-family="Architects Daughter, cursive" fill="#f4f1ea" font-size="15">
+      <g text-anchor="middle" font-family="Space Grotesk, sans-serif" fill="#f4f1ea" font-size="15">
         <text x="87" y="29">You</text><text x="87" y="109">Your session</text><text x="87" y="194">Orchestrator</text>
         <text x="305" y="136">Builder A</text><text x="305" y="202">Builder B</text><text x="305" y="268">Builder C</text>
         <text x="510" y="194">Join</text><text x="688" y="194">Reviewer</text>
       </g>
-      <g class="handdim" font-size="13">
+      <g class="handdim" font-size="17">
         <text x="87" y="214" text-anchor="middle">in the background</text>
         <text x="510" y="214" text-anchor="middle">one at a time</text>
         <text x="688" y="214" text-anchor="middle">one commit</text>
         <text x="305" y="98" text-anchor="middle">in parallel · own files · own copy</text>
-        <text x="114" y="150">wakes you only for a question or the report</text>
+        <text x="112" y="142" font-size="15">only for a question</text><text x="112" y="158" font-size="15">or the final report</text>
         <text x="87" y="262" text-anchor="middle">advisor &amp; helper</text><text x="87" y="280" text-anchor="middle">answer on the side</text>
       </g>
     </svg>
