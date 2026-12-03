@@ -16,7 +16,7 @@ A run is one line of six checkpoints. Each step ends in something another person
 | 5. Fix | a new commit, then back to step 4, at most three rounds |
 | 6. Done | a report with the evidence |
 
-**One writer.** Only you, the orchestrator, change the branch. The reviewer, the advisor and the helper read a fixed commit or a question and send a report back to you. They start no agents of their own.
+**One writer.** Only you, the orchestrator, commit. Builders change files only in their own checkout. The reviewer, the advisor and the helper only read. Every role reports back to you and starts no agents of its own, so the tree is two levels deep and every change reaches the branch in one order.
 
 Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions. If they conflict with the review, the round limit or the rules below, stop and ask the user.
 
@@ -27,6 +27,7 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 | Role | Model | File |
 |---|---|---|
 | Orchestrator (you) | `claude-opus-5-5`, effort `high` | this file |
+| Builder, optional | `claude-opus-5-5`, effort `high` | `roles/builder.md` |
 | Reviewer | `gpt-6.2-sol`, effort `high`. On Claude: `claude-fable-5-2` | `roles/reviewer.md` |
 | Advisor, optional | `claude-fable-5-2`, at most 15 minutes | `roles/advisor.md` |
 | Helper, optional | `claude-haiku-5-5`, `gpt-6-luna` or a local model | `roles/helper.md` |
@@ -56,9 +57,21 @@ Cover the goal, the files, the tests, the risks and the assumptions. A one-file 
 
 1. Branch `factory/<short-slug>` from the default branch or the base the user named. If the tree has changes you did not make, use a `git worktree`.
 2. If there is no `AGENTS.md`, add one from `templates/AGENTS.md` with the commands, as the first commit. Do not edit an existing one without approval.
-3. Make the change, with a test for each criterion where practical.
+3. Make the change, with a test for each criterion where practical. For a large task, see "Parallel builders" below.
 4. Run every command. All must pass. Note each exit code.
 5. Commit everything. Review covers committed code only.
+
+### Parallel builders
+
+Split the work only when it falls into parts that own different files, and the contract between them fits in a few lines. Otherwise build it yourself. At most four builders.
+
+1. Write the contract: the parts, the files each part owns, and the interfaces between them.
+2. For each part, create its own checkout from your branch's last commit: `git worktree add -b factory/<slug>-<part> <tmp>/build-<part> <sha>`.
+3. Start the builders in parallel, each in its own checkout, and wait for all of them:
+   `cd <tmp>/build-<part> && timeout 45m claude -p --model <builder> --effort high --permission-mode acceptEdits --allowedTools Bash Read Edit Write --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/build-<part>.md`
+   The brief holds: "Read `<this skill's folder>/roles/builder.md` and follow it", the contract, the part, its files, the criteria it serves and the commands.
+4. Join the parts one at a time: read the builder's report, commit only the files that part owns in its checkout, and merge its branch into yours. A conflict or a broken interface means the contract was wrong; fix it yourself.
+5. Run every command on the joined result, fix and commit. Remove the builder checkouts and branches. Then go to step 4.
 
 ## 4. Review
 

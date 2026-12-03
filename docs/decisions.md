@@ -4,9 +4,10 @@ The decisions behind the factory, newest first. Earlier designs (a T3 workflow e
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-12-03 | A run is one line of checkpoints with one writer. Only the orchestrator changes the branch; every other role reads a fixed commit or a question and reports back. | Every change has one place in one order, and every review refers to one exact commit. Nothing can change under a reviewer. |
+| 2026-12-03 | Large tasks may use up to four parallel builders under a short contract. Builders edit only their own files in their own checkout and do not commit; the orchestrator joins the parts one at a time. | Parallel work saves time, and the join keeps one order on the branch and one commit to review. |
+| 2026-12-03 | A run is one line of checkpoints with one writer. Only the orchestrator commits; every other role reports back to it. | Every change has one place in one order, and every review refers to one exact commit. Nothing can change under a reviewer. |
 | 2026-12-03 | Run in the background when the runtime can wake you. The user's session hears from the run only for a question or the final report. | Keeps the user's session clean. Test output and review rounds stay inside the run. |
-| 2026-12-03 | Two levels at most. Reviewer, advisor and helper start no agents. | Delegation cannot run away, and every report has one reader. |
+| 2026-12-03 | Two levels at most. Builders, reviewer, advisor and helper start no agents. | Delegation cannot run away, and every report has one reader. |
 | 2026-12-03 | Models are recommendations by role, asked for at the start of a run, and kept in one table in `SKILL.md`. | New models arrive often. A swap is one line and one test run. |
 | 2026-12-03 | The skill holds only what is true in every repository. Repository facts go in that repository's `AGENTS.md`. Agents do not edit the skill during a run. | The factory must behave the same everywhere and must not collect one project's habits. |
 | 2026-12-01 | The factory is a Markdown skill, not a system. T3 Code is one way in, never a requirement. | No engine to maintain. Works in Claude Code, Codex, OpenCode and T3 Code. |

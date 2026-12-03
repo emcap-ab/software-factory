@@ -6,7 +6,7 @@ It works in Claude Code, Codex, OpenCode and T3 Code. There is no code to run or
 
 ## How a run works
 
-A run is one line of six checkpoints. Only the orchestrator changes the branch; every other role reads and reports.
+A run is one line of six checkpoints. Only the orchestrator commits; every other role reports back to it. Large tasks can be split across parallel builders, whose parts are joined one at a time.
 
 1. **Understand:** numbered acceptance criteria and the build and test commands.
 2. **Plan:** a plan sized to the task.

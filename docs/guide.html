@@ -96,15 +96,53 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <section>
   <p class="step">Who does what</p>
   <h2>One writer, everyone else reads</h2>
-  <p>Only the orchestrator changes the branch. The other roles read a fixed commit or a question and send a report back. This is the same idea as linearizability in a database: every change has one place in one order, and every review refers to one exact commit. Nothing can change under a reviewer's feet.</p>
+  <p>Only the orchestrator commits. Builders change files only in their own copy, and the other roles only read. This is the same idea as linearizability in a database: every change reaches the branch in one order, and every review refers to one exact commit. Nothing can change under a reviewer's feet.</p>
   <div class="table-wrap"><table>
     <tr><th>Role</th><th>Does</th><th>Recommended model</th></tr>
     <tr><td><strong>Orchestrator</strong></td><td>Runs the six steps and is the only one that writes code and commits.</td><td>Claude Opus 5.5, high</td></tr>
+    <tr><td><strong>Builders</strong></td><td>Optional, for large tasks. Each builds one part in its own copy, in parallel, following a short contract. At most four.</td><td>Claude Opus 5.5, high</td></tr>
     <tr><td><strong>Reviewer</strong></td><td>Checks one commit in a throwaway copy: runs the tests, checks every criterion with its own checks, gives a verdict. New session each round.</td><td>GPT-6.2 Sol, high. Claude Fable 5.2 where Codex is not available.</td></tr>
     <tr><td><strong>Advisor</strong></td><td>Optional. Answers one hard question: a plan for a large task, a design choice, a problem two attempts did not solve. At most 15 minutes.</td><td>Claude Fable 5.2</td></tr>
     <tr><td><strong>Helper</strong></td><td>Optional. Summarizes logs, finds code, holds a large document and answers questions about it later. Read-only, at most 5 minutes per call.</td><td>Claude Haiku 5.5, GPT-6 Luna or a local model</td></tr>
   </table></div>
-  <p>The models are recommendations. The run asks you at the start, with these as the default. Reviewer, advisor and helper never start agents of their own, so the tree is never more than two levels deep.</p>
+  <p>The models are recommendations. The run asks you at the start, with these as the default.</p>
+</section>
+
+<section>
+  <p class="step">The shape</p>
+  <h2>A wide tree, two levels deep</h2>
+  <p>The orchestrator can run several builders in parallel, but it joins their work one part at a time into one commit before anyone reviews it. Parallel work, one order on the branch. No role below the orchestrator starts agents of its own.</p>
+  <div class="figure" role="img" aria-label="The orchestrator writes a contract, starts up to four builders in parallel, joins their parts one at a time into one commit, then sends that commit to a reviewer. Advisor and helper answer questions on the side.">
+    <svg viewBox="0 0 740 300" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+      <rect x="10" y="118" width="150" height="64" rx="8" style="fill:var(--node);stroke:var(--fg);stroke-width:1.5"/>
+      <text x="85" y="145" text-anchor="middle" font-weight="600">Orchestrator</text>
+      <text x="85" y="164" text-anchor="middle" class="sub">writes the contract</text>
+      <rect x="230" y="40" width="140" height="44" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
+      <text x="300" y="67" text-anchor="middle" font-size="14">Builder A</text>
+      <rect x="230" y="128" width="140" height="44" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
+      <text x="300" y="155" text-anchor="middle" font-size="14">Builder B</text>
+      <rect x="230" y="216" width="140" height="44" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
+      <text x="300" y="243" text-anchor="middle" font-size="14">Builder C</text>
+      <text x="300" y="25" text-anchor="middle" class="sub">in parallel, own files, own copy</text>
+      <path d="M160 140 C 195 140, 195 62, 228 62" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <path d="M160 150 L228 150" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <path d="M160 160 C 195 160, 195 238, 228 238" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <rect x="440" y="118" width="130" height="64" rx="8" style="fill:var(--node);stroke:var(--fg);stroke-width:1.5"/>
+      <text x="505" y="145" text-anchor="middle" font-weight="600">Join</text>
+      <text x="505" y="164" text-anchor="middle" class="sub">one part at a time</text>
+      <path d="M370 62 C 405 62, 405 140, 438 140" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <path d="M370 150 L438 150" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <path d="M370 238 C 405 238, 405 160, 438 160" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <rect x="620" y="118" width="110" height="64" rx="8" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+      <text x="675" y="145" text-anchor="middle" font-weight="600">Reviewer</text>
+      <text x="675" y="164" text-anchor="middle" class="sub">one commit</text>
+      <path d="M570 150 L618 150" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#b)"/>
+      <text x="85" y="210" text-anchor="middle" class="sub">advisor and helper</text>
+      <text x="85" y="226" text-anchor="middle" class="sub">answer on the side</text>
+    </svg>
+  </div>
+  <p class="caption" style="color:var(--muted);font-size:.9rem">Small tasks skip the builders: the orchestrator builds the change itself.</p>
 </section>
 
 <section>
