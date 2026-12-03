@@ -209,12 +209,12 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 <section>
   <p class="note">get started</p>
   <h2>Install once, then ask</h2>
-  <p>From a clone of the factory repository, link the skill into the runtimes you use:</p>
-<pre class="frame">mkdir -p ~/.claude/skills ~/.agents/skills
-ln -s "$PWD/skills/factory" ~/.claude/skills/factory
-ln -s "$PWD/skills/factory" ~/.agents/skills/factory</pre>
-  <p>Then, in any repository:</p>
-<pre class="frame">/factory Add CSV export to the orders page.
+  <ul class="checks">
+    <li><strong>Install</strong> the factory plugin in your coding agent. It is one command, listed in the README of <code>emcap-ab/software-factory</code>.</li>
+    <li><strong>Check</strong> that it worked: ask your agent which skills it has. <code>factory</code> must be in the list.</li>
+    <li><strong>Ask</strong>, in any repository:</li>
+  </ul>
+<pre class="frame">Use the factory: add CSV export to the orders page.
 Acceptance: exporting 3 orders gives a file with a header and 3 rows.</pre>
   <p class="dim">A repository needs no setup. On the first run the factory finds the build and test commands and proposes an <code>AGENTS.md</code> as a separate commit. Keep it, and later runs start faster.</p>
 </section>

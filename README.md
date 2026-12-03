@@ -19,23 +19,38 @@ The whole workflow is in [`skills/factory/SKILL.md`](skills/factory/SKILL.md). E
 
 ## Install
 
-From the root of this clone:
+Claude Code:
 
 ```sh
-mkdir -p ~/.claude/skills ~/.agents/skills
-ln -s "$PWD/skills/factory" ~/.claude/skills/factory   # Claude Code, OpenCode
-ln -s "$PWD/skills/factory" ~/.agents/skills/factory   # Codex, OpenCode
+claude plugin install factory --marketplace emcap-ab/software-factory
 ```
 
-T3 Code runs Claude Code and Codex, so it finds the skill in the same places.
+Codex:
+
+```sh
+codex plugin marketplace add git@github.com:emcap-ab/software-factory.git
+codex plugin add factory@software-factory
+```
+
+Then check: ask your agent which skills it has. `factory` must be in the list. A skill in the wrong place is ignored without a warning.
+
+Update later with `claude plugin update factory@software-factory` or `codex plugin marketplace upgrade`.
+
+Other runtimes, such as OpenCode, read skill folders directly. Clone this repository and link the folder:
+
+```sh
+ln -s "$PWD/skills/factory" ~/.agents/skills/factory
+```
+
+T3 Code runs Claude Code and Codex, so it uses whichever of them you installed the plugin in.
 
 ## Use
 
 ```
-/factory Add CSV export to the orders page. Acceptance: exporting 3 orders gives a file with a header and 3 rows.
+Use the factory: add CSV export to the orders page. Acceptance: exporting 3 orders gives a file with a header and 3 rows.
 ```
 
-In Codex, `$factory` also works. The run asks which reviewer, advisor and helper models to use, then works in the background where the runtime allows it. You hear from it when it needs an answer and when it is done.
+The skill's own command also works: `/factory:factory` in Claude Code with the plugin, `/factory` with a linked folder. The run asks which reviewer, advisor and helper models to use, then works in the background where the runtime allows it. You hear from it when it needs an answer and when it is done.
 
 A good request names concrete acceptance criteria with examples. A criterion with no clear end, such as "handle all characters", keeps the review going for no gain.
 
