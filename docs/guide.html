@@ -1,11 +1,11 @@
 <title>Factory Guide</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Inter:wght@300;400;600&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@300;400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@400;500&family=JetBrains+Mono:wght@300;400&display=swap">
 <style>
 /* Layout: one narrow column on deep black, read top to bottom like a sketchbook; white hand-drawn lines carry the diagrams. */
 :root {
   --bg: #0a0a0a; --ink: #f4f1ea; --dim: #a8a49b; --faint: #57544e; --line: rgba(244,241,234,.78);
-  --hand: "Caveat", "Bradley Hand", cursive;
+  --hand: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -20,7 +20,7 @@ h3 { font-size: 1.05rem; font-weight: 500; }
 p { margin: 0; max-width: 64ch; }
 strong { font-weight: 600; }
 section { display: grid; gap: 18px; min-width: 0; }
-.note { font-family: var(--hand); font-size: 1.55rem; line-height: 1; color: var(--dim); transform: rotate(-1.2deg); transform-origin: left; }
+.note { font-family: var(--hand); font-weight: 300; font-size: .8rem; letter-spacing: .12em; line-height: 1.2; color: var(--dim); }
 .lede { font-size: 1.2rem; color: var(--dim); }
 .dim { color: var(--dim); }
 code { font-family: var(--mono); font-size: .86em; color: var(--ink); border-bottom: 1px dashed var(--faint); }
@@ -34,23 +34,23 @@ a:focus-visible { outline: 1px dashed var(--ink); outline-offset: 3px; }
 
 .figure { overflow-x: auto; padding: 8px 0; }
 .figure svg { display: block; width: 100%; min-width: 600px; height: auto; }
-.figure .hand { font-family: var(--hand); fill: var(--ink); }
-.figure .handdim { font-family: var(--hand); fill: var(--dim); }
+.figure .hand { font-family: var(--hand); font-weight: 300; fill: var(--ink); }
+.figure .handdim { font-family: var(--hand); font-weight: 300; fill: var(--dim); }
 
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
 .card { display: grid; gap: 6px; align-content: start; min-width: 0; }
-.card .n { font-family: var(--hand); font-size: 2rem; line-height: 1; color: var(--dim); }
+.card .n { font-family: var(--hand); font-weight: 300; font-size: .85rem; color: var(--dim); }
 .card p { color: var(--dim); font-size: .95rem; }
 .ex { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.ex .tag { font-family: var(--hand); font-size: 1.5rem; line-height: 1; }
+.ex .tag { font-family: var(--hand); font-weight: 300; font-size: .8rem; letter-spacing: .08em; }
 .ex q { font-family: var(--mono); font-size: .86rem; quotes: none; color: var(--ink); overflow-wrap: anywhere; }
 .ex p { color: var(--dim); font-size: .95rem; }
 
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { text-align: left; padding: 12px 10px; vertical-align: top; border-bottom: 1px dashed var(--faint); }
-th { font-family: var(--hand); font-size: 1.35rem; font-weight: 400; color: var(--dim); border-bottom: 1px solid var(--line); }
+th { font-family: var(--hand); font-size: .75rem; letter-spacing: .1em; font-weight: 300; color: var(--dim); border-bottom: 1px solid var(--line); }
 td:first-child { font-family: var(--display); font-weight: 500; white-space: nowrap; }
 
 ul { margin: 0; padding-left: 1.4rem; display: grid; gap: 8px; max-width: 66ch; }
@@ -59,7 +59,7 @@ ul { margin: 0; padding-left: 1.4rem; display: grid; gap: 8px; max-width: 66ch; 
 .checks li::before { content: ""; position: absolute; left: 2px; top: .3em; width: 17px; height: 17px; border: 1.2px solid var(--line); border-radius: 2px 5px 3px 4px; filter: url(#rough); }
 .never { list-style: none; padding: 0; }
 .never li { padding-left: 34px; position: relative; }
-.never li::before { content: "×"; position: absolute; left: 4px; top: -.15em; font-family: var(--hand); font-size: 1.7rem; color: var(--dim); }
+.never li::before { content: "×"; position: absolute; left: 4px; top: 0; font-family: var(--hand); font-size: 1rem; color: var(--dim); }
 pre { font-family: var(--mono); font-weight: 300; font-size: .85rem; line-height: 1.7; margin: 0; overflow-x: auto; white-space: pre; color: var(--ink); }
 hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 </style>
@@ -92,14 +92,14 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
       <g filter="url(#rough)"><use href="#lineStrokes"/></g>
       <g filter="url(#rough2)" opacity=".35"><use href="#lineStrokes"/></g>
       <rect x="0" y="0" width="760" height="200" fill="none"/>
-      <text x="509" y="22" text-anchor="middle" class="hand" font-size="21">at most 3 rounds</text>
+      <text x="509" y="22" text-anchor="middle" class="hand" font-size="12">at most 3 rounds</text>
       <g text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#f4f1ea">
         <text x="58" y="97">1</text><text x="187" y="96">2</text><text x="316" y="97">3</text><text x="445" y="96">4</text><text x="574" y="97">5</text><text x="702" y="96">6</text>
       </g>
       <g text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" fill="#f4f1ea">
         <text x="58" y="140">Understand</text><text x="187" y="140">Plan</text><text x="316" y="140">Build</text><text x="445" y="140">Review</text><text x="574" y="140">Fix</text><text x="702" y="140">Done</text>
       </g>
-      <g text-anchor="middle" class="handdim" font-size="19">
+      <g text-anchor="middle" class="handdim" font-size="11.5">
         <text x="58" y="166">criteria</text><text x="187" y="166">a plan</text><text x="316" y="166">a commit</text><text x="445" y="166">a report</text><text x="574" y="166">a new commit</text><text x="702" y="166">evidence</text>
       </g>
     </svg>
@@ -144,7 +144,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
         <text x="510" y="142" font-size="16">Join</text>
         <text x="688" y="142" font-size="16">Reviewer</text>
       </g>
-      <g text-anchor="middle" class="handdim" font-size="18">
+      <g text-anchor="middle" class="handdim" font-size="11">
         <text x="87" y="164">writes the contract</text>
         <text x="510" y="164">one at a time</text>
         <text x="688" y="164">one commit</text>
