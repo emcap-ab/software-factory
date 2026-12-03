@@ -13,5 +13,5 @@ The decisions behind the factory, newest first. Earlier designs (a T3 workflow e
 | 2026-12-01 | The factory is a Markdown skill, not a system. T3 Code is one way in, never a requirement. | No engine to maintain. Works in Claude Code, Codex, OpenCode and T3 Code. |
 | 2026-12-01 | Review is independent: a fresh session, preferably on another provider, in a throwaway checkout of the exact commit. | A model is likelier to miss its own family's mistakes, and a reviewer must not be able to touch the branch. |
 | 2026-12-01 | Done needs evidence for the final commit. At most three review rounds, then the branch is handed over as not verified. | An agent's own summary is not evidence, and open-ended loops waste time. |
-| 2026-11-29 | Work and Personal are separate. Each has its own install and logins, and nothing falls back from one to the other. | No credentials, data or context may cross between environments. |
+| 2026-11-29 | Each environment is separate, with its own install and logins. Nothing falls back from one to another. | No credentials, data or context may cross between environments. |
 | 2026-11-29 | Agents run through the official CLIs under the user's own login. No credential proxy. | Provider terms forbid sharing or proxying subscription credentials. |
