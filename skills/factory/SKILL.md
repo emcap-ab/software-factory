@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Use when the user types /factory or asks the factory to build, fix or change something in a repository. Takes a request (an issue, a ticket or a one-line prompt) to a tested local branch that a reviewer in a separate session has checked against every acceptance criterion. At most three review rounds. Works in Claude Code, Codex, OpenCode and T3 Code.
+description: Use when the user types /factory or asks the factory to build, fix or change something in a repository. Takes a request (an issue, a ticket or a one-line prompt) to a tested local branch that a reviewer in a separate session has checked against every acceptance criterion. At most three review rounds.
 ---
 
 # Factory: from request to a verified branch
@@ -34,7 +34,7 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 
 Ask the user once which reviewer, advisor and helper to use, with these as the default. Skip the question when the request names them or when no one can answer. If a reviewer or advisor model is not available, use the CLI's default and say so in the report.
 
-**Where to run.** If your runtime can run a command in the background and wake you when it ends (Claude Code, T3 Code), keep the user's session clean. Ask the model question, then start the run in the background:
+**Where to run.** If your runtime can run a command in the background and wake you when it ends, keep the user's session clean. Ask the model question, then start the run in the background:
 
 ```
 timeout 2h claude -p --model claude-opus-5-5 --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> -- "/factory <request>. Models: <choices>. You run in the background." < /dev/null > <tmp>/factory-<uuid>.md

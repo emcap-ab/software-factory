@@ -1,8 +1,10 @@
 {
   "name": "factory",
   "version": "1.0.0",
-  "description": "From a request to a verified branch: one writer, an independent reviewer from another model family, and evidence for done.",
-  "author": { "name": "EMCAP" },
+  "description": "From a request to a verified branch.",
+  "author": {
+    "name": "EMCAP"
+  },
   "repository": "https://github.com/emcap-ab/software-factory",
   "skills": "./skills/"
 }
