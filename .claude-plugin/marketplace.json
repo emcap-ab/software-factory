@@ -1,0 +1,8 @@
+{
+  "name": "software-factory",
+  "owner": { "name": "EMCAP" },
+  "description": "From a request to a verified branch: one writer, an independent reviewer from another model family, and evidence for done.",
+  "plugins": [
+    { "name": "factory", "source": "./", "description": "From a request to a verified branch: one writer, an independent reviewer from another model family, and evidence for done.", "version": "1.0.0" }
+  ]
+}
