@@ -111,14 +111,14 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
   <h2>One writer, everyone else reads</h2>
   <p>Only the orchestrator commits. Builders change files only in their own copy, and the other roles only read. It is the same idea as linearizability in a database: every change reaches the branch in one order, and every review refers to one exact commit. Nothing changes under a reviewer's feet.</p>
   <div class="table-wrap"><table>
-    <tr><th>role</th><th>does</th><th>recommended</th></tr>
-    <tr><td>Orchestrator</td><td>Runs the six steps. The only role that commits.</td><td>Opus 5.5, high</td></tr>
-    <tr><td>Builders</td><td>Optional, for large tasks. Each builds one part in its own copy, in parallel, under a short contract. At most four.</td><td>Opus 5.5, high</td></tr>
-    <tr><td>Reviewer</td><td>Checks one commit in a throwaway copy: runs the tests, checks every criterion itself, gives a verdict. New session each round.</td><td>GPT-6.2 Sol, high. Fable 5.2 without Codex.</td></tr>
-    <tr><td>Advisor</td><td>Optional. Answers one hard question in at most 15 minutes.</td><td>Fable 5.2</td></tr>
-    <tr><td>Helper</td><td>Optional. Summarizes logs, finds code, holds a large document for later questions. Read-only.</td><td>Haiku 5.5, Luna or a local model</td></tr>
+    <tr><th>role</th><th>does</th></tr>
+    <tr><td>Orchestrator</td><td>Runs the six steps. The only role that commits.</td></tr>
+    <tr><td>Builders</td><td>Optional, for large tasks. Each builds one part in its own copy, in parallel, under a short contract. At most four.</td></tr>
+    <tr><td>Reviewer</td><td>Checks one commit in a throwaway copy: runs the tests, checks every criterion itself, gives a verdict. New session each round.</td></tr>
+    <tr><td>Advisor</td><td>Optional. Answers one hard question in at most 15 minutes.</td></tr>
+    <tr><td>Helper</td><td>Optional. Summarizes logs, finds code, holds a large document for later questions. Read-only.</td></tr>
   </table></div>
-  <p class="dim">The models are recommendations. The run asks at the start, with these as the default.</p>
+  <p class="dim">Each role has a recommended model, and the run asks at the start. The reviewer comes from a different model family than the orchestrator.</p>
 </section>
 
 <section>
@@ -208,7 +208,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 <pre class="frame">mkdir -p ~/.claude/skills ~/.agents/skills
 ln -s "$PWD/skills/factory" ~/.claude/skills/factory
 ln -s "$PWD/skills/factory" ~/.agents/skills/factory</pre>
-  <p>Then, in any repository, in Claude Code, Codex, OpenCode or T3 Code:</p>
+  <p>Then, in any repository:</p>
 <pre class="frame">/factory Add CSV export to the orders page.
 Acceptance: exporting 3 orders gives a file with a header and 3 rows.</pre>
   <p class="dim">A repository needs no setup. On the first run the factory finds the build and test commands and proposes an <code>AGENTS.md</code> as a separate commit. Keep it, and later runs start faster.</p>
