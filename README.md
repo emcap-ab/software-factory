@@ -4,27 +4,16 @@ From a request to a verified branch. An orchestrator builds, a reviewer from ano
 
 ## Install
 
-Claude Code:
-
 ```sh
-claude plugin install factory --marketplace emcap-ab/software-factory
+npx skills add emcap-ab/software-factory -g
 ```
 
-Codex:
-
-```sh
-codex plugin marketplace add git@github.com:emcap-ab/software-factory.git
-codex plugin add factory@software-factory
-```
-
-Other agents: link `skills/factory` into their skills folder.
-
-Then ask your agent which skills it has. `factory` must be in the list.
+Pick your agents when asked. Then ask your agent which skills it has: `factory` must be in the list. Update with `npx skills update`.
 
 ## Use
 
 ```
-Use the factory: add CSV export to the orders page.
+/factory Add CSV export to the orders page.
 Acceptance: exporting 3 orders gives a header and 3 rows.
 ```
 
