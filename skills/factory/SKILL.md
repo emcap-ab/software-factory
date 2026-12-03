@@ -17,8 +17,9 @@ These are recommendations, not rules. Change them here when better models arrive
 | Advisor | `claude-fable-5-2`, at most 15 minutes | Optional, for hard parts: a plan for a large or ambiguous task, a design choice, or a problem that two attempts did not solve. |
 | Reviewer on Codex | `gpt-6.2-sol`, reasoning effort `high` | Step 4, when the implementer is not Codex. |
 | Reviewer on Claude | `claude-fable-5-2` | Step 4, when the implementer is Codex, or when Codex is not available. |
+| Helper | `emcap/qwen-coder`, a local model through OpenCode | Optional, for small chores (see below). |
 
-At the start of a run, ask the user once which reviewer and advisor models to use, and offer the recommended ones as the default. Skip the question when the request already names the models, or when no one can answer (a non-interactive run), and use the recommended models. If the session's model differs from the recommended implementer, mention it once and continue. If a chosen model is not available, use the CLI's default model and say so in the report.
+At the start of a run, ask the user once which reviewer and advisor models to use, and offer the recommended ones as the default. Skip the question when the request already names the models, or when no one can answer (a non-interactive run), and use the recommended models. If the session's model differs from the recommended implementer, mention it once and continue. If a chosen advisor or reviewer model is not available, use the CLI's default model and say so in the report. The helper has its own rule below.
 
 To consult the advisor, send it the question with only the context it needs, read-only:
 
@@ -27,6 +28,14 @@ timeout 15m claude -p --model <advisor model> --permission-mode plan -- "<questi
 ```
 
 The advisor gives advice. You still decide, and the advisor does not count as a reviewer.
+
+The helper takes small chores off you: summarizing a long log or test output, finding where something is used, or drafting a commit message. Give it the chore, read-only:
+
+```
+timeout 5m opencode run -m <helper model> --agent plan "<chore>" < /dev/null
+```
+
+Check what it returns before you use it. The helper never reviews, advises, decides or edits files. If it fails or times out, do the chore yourself and stop using the helper for the rest of the run. Never replace it with another model, and never with a hosted model: the point of the helper is that the code stays on a server you control.
 
 ## 1. Understand
 
