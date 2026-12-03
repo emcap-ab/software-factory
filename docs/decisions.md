@@ -1,0 +1,16 @@
+# Decisions
+
+The decisions behind the factory, newest first. Earlier designs (a T3 workflow engine with a TypeScript core) are in git history before commit `90b5351`.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-03 | A run is one line of checkpoints with one writer. Only the orchestrator changes the branch; every other role reads a fixed commit or a question and reports back. | Every change has one place in one order, and every review refers to one exact commit. Nothing can change under a reviewer. |
+| 2026-12-03 | Run in the background when the runtime can wake you. The user's session hears from the run only for a question or the final report. | Keeps the user's session clean. Test output and review rounds stay inside the run. |
+| 2026-12-03 | Two levels at most. Reviewer, advisor and helper start no agents. | Delegation cannot run away, and every report has one reader. |
+| 2026-12-03 | Models are recommendations by role, asked for at the start of a run, and kept in one table in `SKILL.md`. | New models arrive often. A swap is one line and one test run. |
+| 2026-12-03 | The skill holds only what is true in every repository. Repository facts go in that repository's `AGENTS.md`. Agents do not edit the skill during a run. | The factory must behave the same everywhere and must not collect one project's habits. |
+| 2026-12-01 | The factory is a Markdown skill, not a system. T3 Code is one way in, never a requirement. | No engine to maintain. Works in Claude Code, Codex, OpenCode and T3 Code. |
+| 2026-12-01 | Review is independent: a fresh session, preferably on another provider, in a throwaway checkout of the exact commit. | A model is likelier to miss its own family's mistakes, and a reviewer must not be able to touch the branch. |
+| 2026-12-01 | Done needs evidence for the final commit. At most three review rounds, then the branch is handed over as not verified. | An agent's own summary is not evidence, and open-ended loops waste time. |
+| 2026-11-29 | Work and Personal are separate. Each has its own install and logins, and nothing falls back from one to the other. | No credentials, data or context may cross between environments. |
+| 2026-11-29 | Agents run through the official CLIs under the user's own login. No credential proxy. | Provider terms forbid sharing or proxying subscription credentials. |
