@@ -17,9 +17,9 @@ These are recommendations, not rules. Change them here when better models arrive
 | Advisor | `claude-fable-5-2`, at most 15 minutes | Optional, for hard parts: a plan for a large or ambiguous task, a design choice, or a problem that two attempts did not solve. |
 | Reviewer on Codex | `gpt-6.2-sol`, reasoning effort `high` | Step 4, when the implementer is not Codex. |
 | Reviewer on Claude | `claude-fable-5-2` | Step 4, when the implementer is Codex, or when Codex is not available. |
-| Helper | `emcap/qwen-coder`, a local model through OpenCode | Optional, for small chores (see below). |
+| Helper | `claude-haiku-5-5`. Also good: `gpt-6-luna`, or a local model such as `emcap/qwen-coder` through OpenCode | Optional. Small chores, and holding context you can ask about later (see below). |
 
-At the start of a run, ask the user once which reviewer and advisor models to use, and offer the recommended ones as the default. Skip the question when the request already names the models, or when no one can answer (a non-interactive run), and use the recommended models. If the session's model differs from the recommended implementer, mention it once and continue. If a chosen advisor or reviewer model is not available, use the CLI's default model and say so in the report. The helper has its own rule below.
+At the start of a run, ask the user once which reviewer, advisor and helper models to use, and offer the recommended ones as the default. Skip the question when the request already names the models, or when no one can answer (a non-interactive run), and use the recommended models. If the session's model differs from the recommended implementer, mention it once and continue. If a chosen advisor or reviewer model is not available, use the CLI's default model and say so in the report. The helper has its own rule below.
 
 To consult the advisor, send it the question with only the context it needs, read-only:
 
@@ -29,13 +29,18 @@ timeout 15m claude -p --model <advisor model> --permission-mode plan -- "<questi
 
 The advisor gives advice. You still decide, and the advisor does not count as a reviewer.
 
-The helper takes small chores off you: summarizing a long log or test output, finding where something is used, or drafting a commit message. Give it the chore, read-only:
+The helper is a small, fast model that saves your time and your context. Use it to:
 
-```
-timeout 5m opencode run -m <helper model> --agent plan "<chore>" < /dev/null
-```
+- do small chores: summarize a long log or test output, find where something is used, draft a commit message
+- hold context: have it read something large once (a long issue thread, a big module, a spec) and ask it questions later in the same session
 
-Check what it returns before you use it. The helper never reviews, advises, decides or edits files. If it fails or times out, do the chore yourself and stop using the helper for the rest of the run. Never replace it with another model, and never with a hosted model: the point of the helper is that the code stays on a server you control.
+All helper commands are read-only. Keep the session ID and ask later questions in the same session:
+
+- Claude: start with `timeout 5m claude -p --model <helper model> --permission-mode plan --session-id <new uuid> -- "<task>" < /dev/null`. Ask later with `timeout 5m claude -p --resume <uuid> --permission-mode plan -- "<question>" < /dev/null`.
+- Codex: start with `timeout 5m codex exec --sandbox read-only -m <helper model> --json "<task>" < /dev/null` and take `thread_id` from the output. Ask later with `timeout 5m codex exec resume -c sandbox_mode='"read-only"' -m <helper model> <thread_id> "<question>" < /dev/null`.
+- OpenCode: `timeout 5m opencode run -m <helper model> --agent plan "<task>" < /dev/null`, one run per chore.
+
+Check what the helper returns before you use it; it can be wrong. The helper never reviews, advises, decides or edits files. Use only a model from a provider this environment already uses (a CLI logged in here, or a local model), never an outside service such as OpenCode's free hosted models. If the helper fails or times out, do the work yourself and stop using it for the rest of the run. Do not swap in another model.
 
 ## 1. Understand
 
@@ -111,7 +116,7 @@ Do not push, open a PR or merge unless the user asked for it. When they do, use 
 
 Ask only in these cases. Ask once, briefly, and give your recommendation.
 
-- At the start of a run: which reviewer and advisor models to use (see "Models").
+- At the start of a run: which reviewer, advisor and helper models to use (see "Models").
 - The request is ambiguous in a way that changes the result.
 - Three review rounds ended without approval.
 - A sensitive change or action: pushing, opening a PR, merging, deploying, database migrations, deleting data, or changing auth, secrets, CI configuration, test configuration, an existing `AGENTS.md` or `CLAUDE.md`. Also any path that `AGENTS.md` marks as sensitive.
