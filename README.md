@@ -48,11 +48,19 @@ The skill never switches account or environment. A missing login is reported to 
 
 Nothing to set up. On the first run in a repository without an `AGENTS.md`, the factory finds the build and test commands and adds an `AGENTS.md` as the branch's first commit. Keep that commit, and later runs read the file.
 
+## Keeping the skill generic
+
+The skill must work the same in every repository. Before you add a line to it, ask: is this true in an empty repository, in another language, on another forge, in every runtime? If not, it belongs in that repository's `AGENTS.md`.
+
+- The skill tells agents not to edit it during a run. Lessons come back as suggestions in the report.
+- The installed skill is a symlink to this clone, so any edit shows up in `git status` here. Check that it is clean after a run.
+- Test a change to the skill with a run in a scratch repository before you commit it.
+
 ## Security
 
 Turn on the runtimes' own sandboxes:
 
-- Claude Code: `"sandbox": { "enabled": true }` in `~/.claude/settings.json`, or `/sandbox` in a session. On Linux it needs bubblewrap and socat. The Work VPS has bubblewrap but not socat (`sudo apt install socat`).
+- Claude Code: `"sandbox": { "enabled": true }` in `~/.claude/settings.json`, or `/sandbox` in a session. On Linux it needs bubblewrap and socat.
 - Codex: the reviewer runs with `--sandbox workspace-write` inside its throwaway checkout.
 
 The agents run as you, with your logins. The factory's protection is procedural: nothing is pushed, merged or deployed without your approval. The sandboxes above limit what a command can reach.

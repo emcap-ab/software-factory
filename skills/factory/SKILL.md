@@ -95,6 +95,8 @@ Ask only in these cases. Ask once, briefly, and give your recommendation.
 
 ## Rules
 
+- This skill holds only what is true in every repository. Facts about one repository (commands, paths, conventions, pitfalls) belong in that repository's `AGENTS.md`.
+- Do not edit this skill during a run. If the run teaches you something about this repository, propose an `AGENTS.md` change in the report. If it teaches you something about the workflow itself, suggest the skill change in the report and let the user decide.
 - Never approve your own work, and never report a check you did not run.
 - Never weaken a test, a lint rule or a CI step to get a pass.
 - Never print secrets, tokens or credentials.
