@@ -9,23 +9,35 @@ The request is what the user asked for: an issue, a ticket, or a sentence. Follo
 
 ## Models
 
-The implementer is the model of the session you run in. For the reviewer, these are recommended:
+These are recommendations, not rules. Change them here when better models arrive.
 
-- Reviewer on Codex: `gpt-6.2-sol`, reasoning effort `high`.
-- Reviewer on Claude: `claude-fable-5-2`.
+| Role | Recommended | Used for |
+|---|---|---|
+| Implementer | `claude-opus-5-5`, effort `high` | Steps 1 to 5. This is the model of the session you run in; the user picks it when starting the session. |
+| Advisor | `claude-fable-5-2`, at most 15 minutes | Optional, for hard parts: a plan for a large or ambiguous task, a design choice, or a problem that two attempts did not solve. |
+| Reviewer on Codex | `gpt-6.2-sol`, reasoning effort `high` | Step 4, when the implementer is not Codex. |
+| Reviewer on Claude | `claude-fable-5-2` | Step 4, when the implementer is Codex, or when Codex is not available. |
 
-At the start of a run, ask the user once which reviewer model to use, and offer the recommended one as the default. Skip the question when the request already names a model, or when no one can answer (a non-interactive run), and use the recommended model. If the chosen model is not available, use the CLI's default model and say so in the report.
+At the start of a run, ask the user once which reviewer and advisor models to use, and offer the recommended ones as the default. Skip the question when the request already names the models, or when no one can answer (a non-interactive run), and use the recommended models. If the session's model differs from the recommended implementer, mention it once and continue. If a chosen model is not available, use the CLI's default model and say so in the report.
+
+To consult the advisor, send it the question with only the context it needs, read-only:
+
+```
+timeout 15m claude -p --model <advisor model> --permission-mode plan -- "<question>" < /dev/null
+```
+
+The advisor gives advice. You still decide, and the advisor does not count as a reviewer.
 
 ## 1. Understand
 
 1. Read the request. For an issue or ticket, fetch it with the forge's CLI (`gh`, `az`) when one is logged in.
-2. Write numbered acceptance criteria, `AC-1` to `AC-n`. Each one must be something a reviewer can check. Copy the user's own criteria word for word. You may add criteria. Never drop or reword the user's.
+2. Write numbered acceptance criteria, `AC-1` to `AC-n`. Each one must be something a reviewer can check. Copy the user's own criteria word for word. You may add criteria, but each one you add needs a clear end: a concrete example or a finite rule, never "all X". Never drop or reword the user's.
 3. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI config. If they are missing, work them out from the repository (`package.json`, `Makefile`). If there is no test runner, choose a command that runs the changed code.
 4. If a question would change what gets built and the code and docs do not answer it, ask the user (see "When to involve the user"). Otherwise choose the conventional option and list it as an assumption. Ask the model question (see "Models") in the same message.
 
 ## 2. Plan
 
-Write a plan sized to the task. A one-file fix gets three lines. Cover the goal, the files to change, the tests to add, the risks and your assumptions. Keep it in the conversation. Do not commit it.
+Write a plan sized to the task. A one-file fix gets three lines. Cover the goal, the files to change, the tests to add, the risks and your assumptions. Keep it in the conversation. Do not commit it. For a large or ambiguous task, have the advisor (see "Models") check the plan first.
 
 ## 3. Implement
 
@@ -90,7 +102,7 @@ Do not push, open a PR or merge unless the user asked for it. When they do, use 
 
 Ask only in these cases. Ask once, briefly, and give your recommendation.
 
-- At the start of a run: which reviewer model to use (see "Models").
+- At the start of a run: which reviewer and advisor models to use (see "Models").
 - The request is ambiguous in a way that changes the result.
 - Three review rounds ended without approval.
 - A sensitive change or action: pushing, opening a PR, merging, deploying, database migrations, deleting data, or changing auth, secrets, CI configuration, test configuration, an existing `AGENTS.md` or `CLAUDE.md`. Also any path that `AGENTS.md` marks as sensitive.
