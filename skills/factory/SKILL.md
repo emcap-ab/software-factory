@@ -9,17 +9,19 @@ The request is what the user asked for: an issue, a ticket, or a sentence. Follo
 
 ## Models
 
+The implementer is the model of the session you run in. For the reviewer, these are recommended:
+
 - Reviewer on Codex: `gpt-6.2-sol`, reasoning effort `high`.
 - Reviewer on Claude: `claude-fable-5-2`.
 
-If a model is not available, use the CLI's default model and say so in the report.
+At the start of a run, ask the user once which reviewer model to use, and offer the recommended one as the default. Skip the question when the request already names a model, or when no one can answer (a non-interactive run), and use the recommended model. If the chosen model is not available, use the CLI's default model and say so in the report.
 
 ## 1. Understand
 
 1. Read the request. For an issue or ticket, fetch it with the forge's CLI (`gh`, `az`) when one is logged in.
 2. Write numbered acceptance criteria, `AC-1` to `AC-n`. Each one must be something a reviewer can check. Copy the user's own criteria word for word. You may add criteria. Never drop or reword the user's.
 3. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI config. If they are missing, work them out from the repository (`package.json`, `Makefile`). If there is no test runner, choose a command that runs the changed code.
-4. If a question would change what gets built and the code and docs do not answer it, ask the user (see "When to involve the user"). Otherwise choose the conventional option and list it as an assumption.
+4. If a question would change what gets built and the code and docs do not answer it, ask the user (see "When to involve the user"). Otherwise choose the conventional option and list it as an assumption. Ask the model question (see "Models") in the same message.
 
 ## 2. Plan
 
@@ -88,6 +90,7 @@ Do not push, open a PR or merge unless the user asked for it. When they do, use 
 
 Ask only in these cases. Ask once, briefly, and give your recommendation.
 
+- At the start of a run: which reviewer model to use (see "Models").
 - The request is ambiguous in a way that changes the result.
 - Three review rounds ended without approval.
 - A sensitive change or action: pushing, opening a PR, merging, deploying, database migrations, deleting data, or changing auth, secrets, CI configuration, test configuration, an existing `AGENTS.md` or `CLAUDE.md`. Also any path that `AGENTS.md` marks as sensitive.
