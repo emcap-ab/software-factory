@@ -9,7 +9,7 @@ A run is one line of six checkpoints. Each step ends in something another person
 
 | Step | Ends with |
 |---|---|
-| 1. Understand | numbered acceptance criteria and the commands |
+| 1. Understand | acceptance criteria the user confirmed, and the commands |
 | 2. Plan | a plan sized to the task |
 | 3. Build | a commit where every command passes |
 | 4. Review | a reviewer's report for that exact commit |
@@ -45,9 +45,9 @@ When it ends, read the report. If it starts with `Needs you:`, ask the user, the
 ## 1. Understand
 
 1. Read the request. Fetch an issue or ticket with the forge's CLI (`gh`, `az`) when one is logged in.
-2. Write acceptance criteria `AC-1` to `AC-n`. Copy the user's criteria word for word. Each criterion you add needs a clear end, such as a concrete example, never "all X".
-3. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI. Otherwise work them out from the repository.
-4. If a question changes what gets built and the code does not answer it, ask (see "When to ask"). Otherwise choose the conventional option and list it as an assumption.
+2. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI. Otherwise work them out from the repository.
+3. Write acceptance criteria `AC-1` to `AC-n`. The user may write loosely; making the criteria checkable is your job. Each criterion needs a clear end that the reviewer can check: an input and its expected result, a command and its expected output, or a limit. Write the cases themselves as the criterion, such as "these five inputs give these outputs", for what matters in this repository. A rule with examples, such as "strip accents, for example Café", still has no end, because the reviewer tests cases you did not list. Add a criterion for an edge case only when the user would care about it. For a question the code does not answer, choose the conventional option and list it as an assumption.
+4. Show the user the criteria and assumptions in plain words, with any open question, and ask whether to build this. In a background run, end with `Needs you:` and the criteria; the user answers when the run resumes. Skip this only when the user's criteria were already concrete and you added nothing, or when the user said not to ask.
 
 ## 2. Plan
 
@@ -112,7 +112,7 @@ Report: the branch and head SHA, what changed, a table of criteria with the revi
 
 Ask once, briefly, with your recommendation. In a background run, end with `Needs you: <question>` and stop.
 
-- The request is ambiguous in a way that changes the result.
+- The criteria, before you build (step 1).
 - Three rounds ended without approval.
 - A sensitive change or action: push, PR, merge, deploy, migration, deleting data, or changes to auth, secrets, CI, test configuration, an existing `AGENTS.md` or `CLAUDE.md`, or a path `AGENTS.md` marks as sensitive.
 - A tool or login is missing. Never switch to another account or environment.

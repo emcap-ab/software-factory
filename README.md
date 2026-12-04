@@ -14,10 +14,9 @@ Pick your agents when asked. Then ask your agent which skills it has: `factory` 
 
 ```
 /factory Add CSV export to the orders page.
-Acceptance: exporting 3 orders gives a header and 3 rows.
 ```
 
-Give acceptance criteria with a clear end, such as concrete examples. Nothing is pushed or merged without your approval.
+Write it the way you would say it. The factory turns it into acceptance criteria with a clear end, such as concrete examples, and asks you to confirm them before it builds. Nothing is pushed or merged without your approval.
 
 ## More
 
