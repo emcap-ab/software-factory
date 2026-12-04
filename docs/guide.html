@@ -118,7 +118,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
     <tr><td>Advisor</td><td>Optional. Answers one hard question in at most 15 minutes.</td></tr>
     <tr><td>Helper</td><td>Optional. Summarizes logs, finds code, holds a large document for later questions. Read-only.</td></tr>
   </table></div>
-  <p class="dim">Each role has a recommended model, and the run asks at the start. The reviewer comes from a different model family than the orchestrator.</p>
+  <p class="dim">Each role has a recommended model. <code>/factory-setup</code> checks once which ones you can use and picks the closest equivalent where one is missing. The reviewer comes from a different model family than the orchestrator.</p>
 </section>
 
 <section>
@@ -165,7 +165,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
   <p class="note">your part</p>
   <h2>You are needed three times</h2>
   <div class="grid3">
-    <div class="card frame"><span class="n">1</span><h3>Direct</h3><p>Write the request the way you would say it. Pick the models, or take the defaults.</p></div>
+    <div class="card frame"><span class="n">1</span><h3>Direct</h3><p>Write the request the way you would say it. The models come from your setup.</p></div>
     <div class="card frame"><span class="n">2</span><h3>Confirm</h3><p>Say yes to the criteria the factory proposes, or correct them. After that the run stops only for a sensitive change or a missing login.</p></div>
     <div class="card frame"><span class="n">3</span><h3>Decide</h3><p>Read the report and the branch. Merge, push or open a PR. Nothing leaves your machine before that.</p></div>
   </div>
@@ -208,10 +208,10 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 
 <section>
   <p class="note">get started</p>
-  <h2>Install, check, direct</h2>
+  <h2>Install, set up, direct</h2>
   <ul class="checks">
     <li><strong>Install</strong> the factory in every coding agent you use with one command: <code>npx skills add emcap-ab/software-factory -g</code></li>
-    <li><strong>Check</strong> that it worked: ask your agent which skills it has. <code>factory</code> must be in the list.</li>
+    <li><strong>Set up</strong> once on each machine: run <code>/factory-setup</code>. It checks which agents and models you can use and asks you to confirm a model for each role. If your agent does not know the command, the install did not reach it.</li>
     <li><strong>Direct</strong> the factory, in any repository:</li>
   </ul>
 <pre class="frame">/factory Add CSV export to the orders page.</pre>

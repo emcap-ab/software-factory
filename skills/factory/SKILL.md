@@ -22,22 +22,22 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 
 ## Before you start
 
-**Models.** These are recommendations. Change them here when better models arrive.
+**Models.** Read `~/.config/factory/setup.md`. If it is missing, run the `factory-setup` skill first, then continue. Use the reviewer row for the agent you run in, and the advisor and helper rows. Builders use your own model. A request that names a model overrides the file for that run.
 
-| Role | Model | File |
-|---|---|---|
-| Orchestrator (you) | `claude-opus-5-5`, effort `high` | this file |
-| Builder, optional | `claude-opus-5-5`, effort `high` | `roles/builder.md` |
-| Reviewer | `gpt-6.2-sol`, effort `high`. On Claude: `claude-fable-5-2` | `roles/reviewer.md` |
-| Advisor, optional | `claude-fable-5-2`, at most 15 minutes | `roles/advisor.md` |
-| Helper, optional | `claude-haiku-5-5`, `gpt-6-luna` or a local model | `roles/helper.md` |
+| Role | File |
+|---|---|
+| Orchestrator (you) | this file |
+| Builder, optional | `roles/builder.md` |
+| Reviewer | `roles/reviewer.md` |
+| Advisor, optional | `roles/advisor.md` |
+| Helper, optional | `roles/helper.md` |
 
-Ask the user once which reviewer, advisor and helper to use, with these as the default. Skip the question when the request names them or when no one can answer. If a reviewer or advisor model is not available, use the CLI's default and say so in the report.
+If a model from the file fails during the run, say so in the report and suggest running `/factory-setup` again.
 
-**Where to run.** If your runtime can run a command in the background and wake you when it ends, keep the user's session clean. Ask the model question, then start the run in the background:
+**Where to run.** If your runtime can run a command in the background and wake you when it ends, keep the user's session clean. Make sure the setup file exists, and run `factory-setup` here first if it does not, because it asks the user. Then start the run in the background:
 
 ```
-timeout 2h claude -p --model claude-opus-5-5 --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> -- "/factory <request>. Models: <choices>. You run in the background." < /dev/null > <tmp>/factory-<uuid>.md
+timeout 2h claude -p --model claude-opus-5-5 --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> --add-dir ~/.config/factory -- "/factory <request>. You run in the background." < /dev/null > <tmp>/factory-<uuid>.md
 ```
 
 When it ends, read the report. If it starts with `Needs you:`, ask the user, then continue the same run: the same command with `--resume <uuid>` in place of `--session-id <new uuid>`, and the prompt `Answer: <answer>`. Otherwise give the user the report. If the user wants to watch, or the runtime cannot wake you, run the steps here instead.
@@ -68,7 +68,7 @@ Split the work only when it falls into parts that own different files, and the c
 1. Write the contract: the parts, the files each part owns, and the interfaces between them.
 2. For each part, create its own checkout from your branch's last commit: `git worktree add -b factory/<slug>-<part> <tmp>/build-<part> <sha>`.
 3. Start the builders in parallel, each in its own checkout, and wait for all of them:
-   `cd <tmp>/build-<part> && timeout 45m claude -p --model <builder> --effort high --permission-mode acceptEdits --allowedTools Bash Read Edit Write --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/build-<part>.md`
+   `cd <tmp>/build-<part> && timeout 45m claude -p --model <your model> --effort high --permission-mode acceptEdits --allowedTools Bash Read Edit Write --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/build-<part>.md`
    The brief holds: "Read `<this skill's folder>/roles/builder.md` and follow it", the contract, the part, its files, the criteria it serves and the commands.
 4. Join the parts one at a time: read the builder's report, commit only the files that part owns in its checkout, and merge its branch into yours. A conflict or a broken interface means the contract was wrong; fix it yourself.
 5. Run every command on the joined result, fix and commit. Remove the builder checkouts and branches. Then go to step 4.
@@ -81,13 +81,13 @@ Check out the commit for the reviewer, so it cannot touch your branch:
 git worktree add --detach <tmp>/review-<n> <head-sha>
 ```
 
-Start a new reviewer session there, on another provider when one is logged in:
+Start a new session there with the reviewer from the setup file:
 
-- Not on Codex: `timeout 30m codex exec -C <tmp>/review-<n> --sandbox workspace-write -m <reviewer> -c model_reasoning_effort="high" -o <tmp>/review-<n>.md "<brief>" < /dev/null`
-- On Codex: `cd <tmp>/review-<n> && timeout 30m claude -p --model <reviewer> --permission-mode acceptEdits --allowedTools Bash --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/review-<n>.md`
-- No other provider: the same command with your own CLI, `opencode run "<brief>"`, or a subagent with an empty conversation.
+- Codex: `timeout 30m codex exec -C <tmp>/review-<n> --sandbox workspace-write -m <reviewer> -c model_reasoning_effort="high" -o <tmp>/review-<n>.md "<brief>" < /dev/null`
+- Claude: `cd <tmp>/review-<n> && timeout 30m claude -p --model <reviewer> --permission-mode acceptEdits --allowedTools Bash --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/review-<n>.md`
+- OpenCode: `cd <tmp>/review-<n> && timeout 30m opencode run -m <reviewer> "<brief>" < /dev/null > <tmp>/review-<n>.md`
 
-Keep `< /dev/null`, or the CLI waits for input. If a run fails or its report is empty or malformed, retry once with a new output file, then try the next option, then ask the user.
+Keep `< /dev/null`, or the CLI waits for input. If a run fails or its report is empty or malformed, retry once with a new output file, then ask the user.
 
 The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow it", the review directory, the base and head SHA, the request, the criteria, the commands, and from round two the earlier findings with how you resolved each. Leave out your own view of the change. Remove the worktree after the round.
 
@@ -106,7 +106,7 @@ Done holds only when, for the final commit:
 
 A missing, skipped or timed-out check counts as failed. Your own summary is not evidence.
 
-Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds, assumptions, open questions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
+Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the setup notes a reviewer from your own family), assumptions, open questions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
 
 ## When to ask
 
