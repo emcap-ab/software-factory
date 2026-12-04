@@ -20,7 +20,6 @@ Write it the way you would say it. The factory turns it into acceptance criteria
 
 ## More
 
-- [Guide](docs/guide.html): how to work this way
 - [SKILL.md](skills/factory/SKILL.md): the workflow
 - [factory-setup](skills/factory-setup/SKILL.md): which models this machine uses
 - [Decisions](docs/decisions.md): why it looks like this
