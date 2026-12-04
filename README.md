@@ -8,7 +8,7 @@ From a request to a verified branch. An orchestrator builds, a reviewer from ano
 npx skills add emcap-ab/software-factory -g
 ```
 
-Pick your agents when asked. Then ask your agent which skills it has: `factory` must be in the list. Update with `npx skills update`.
+Pick your agents when asked. Then ask your agent which skills it has: `factory` must be in the list. Update with `npx skills update -g`: it fetches the latest main.
 
 ## Use
 
