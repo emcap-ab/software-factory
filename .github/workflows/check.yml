@@ -1,0 +1,51 @@
+# Checks that the factory skill still installs and is complete.
+# A push to main is the release, so this is the only check before people run `npx skills update -g`.
+name: Check skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Frontmatter has name and description
+        run: |
+          f=skills/factory/SKILL.md
+          [ "$(head -1 "$f")" = "---" ] || { echo "::error file=$f::SKILL.md must start with --- frontmatter"; exit 1; }
+          fm=$(awk 'NR==1{next} /^---$/{exit} {print}' "$f")
+          echo "$fm" | grep -qx 'name: factory' || { echo "::error file=$f::frontmatter needs 'name: factory'"; exit 1; }
+          echo "$fm" | grep -qE '^description: .{20,}' || { echo "::error file=$f::frontmatter needs a description"; exit 1; }
+
+      - name: Referenced files exist
+        run: |
+          cd skills/factory
+          missing=0
+          for p in $(grep -rhoE '(roles|templates)/[A-Za-z0-9_.-]+' . | sed 's/\.$//' | sort -u); do
+            [ -f "$p" ] || { echo "::error::skills/factory/$p is referenced but missing"; missing=1; }
+          done
+          exit $missing
+
+      - name: Installs with npx skills
+        env:
+          DISABLE_TELEMETRY: "1"
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          npx -y skills@latest add ./ -g -y --agent claude-code codex
+          for f in SKILL.md roles/reviewer.md templates/AGENTS.md; do
+            [ -f "$HOME/.agents/skills/factory/$f" ] || { echo "::error::install is missing $f"; exit 1; }
+          done
+          [ -f "$HOME/.claude/skills/factory/SKILL.md" ] || { echo "::error::factory is not linked for Claude Code"; exit 1; }
