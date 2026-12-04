@@ -74,7 +74,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 <header style="display:grid;gap:22px">
   <p class="note">software factory — a field guide</p>
   <h1>From a request to checked, working code</h1>
-  <p class="lede">You describe what you want. An agent builds it, a different model checks it, and you get working code, with proof that it works. This page is everything you need to work this way.</p>
+  <p class="lede">You describe what you want. An agent builds it, another agent on a different model checks it, and you get working code, with proof that it works. This page is everything you need to work this way.</p>
 </header>
 
 <section>
@@ -108,22 +108,22 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 
 <section>
   <p class="note">who does what</p>
-  <h2>One writer, everyone else reads</h2>
+  <h2>One writer, the rest of the team reads</h2>
   <p>Only the lead agent saves changes to the code. In git terms, it is the only one that commits to the branch. Builders change files only in their own copy, and the other roles only read. One pen, many readers: every change lands in one order, and every check is of one exact version. Nothing changes while it is being checked.</p>
   <div class="table-wrap"><table>
-    <tr><th>role</th><th>does</th></tr>
+    <tr><th>role</th><th>responsible for</th></tr>
     <tr><td>Lead agent</td><td>Runs the six steps. The only one that saves changes (commits).</td></tr>
     <tr><td>Builders</td><td>Optional, for large tasks. Each builds one part in its own copy, in parallel, under a short contract. At most four.</td></tr>
     <tr><td>Reviewer</td><td>Checks one exact version in a throwaway copy: runs the checks, tries every example itself, gives a verdict. A fresh session each round.</td></tr>
     <tr><td>Advisor</td><td>Optional. Answers one hard question in at most 15 minutes.</td></tr>
     <tr><td>Helper</td><td>Optional. Summarizes logs, finds code, holds a large document for later questions. Read-only.</td></tr>
   </table></div>
-  <p class="dim">Each role has a recommended model. <code>/factory-setup</code> checks once which ones you can use and proposes the closest equivalent where one is missing, and you confirm. The reviewer uses another company's model than the lead agent, because a model tends to miss its own family's mistakes.</p>
+  <p class="dim">Each role has a recommended model. <code>/factory-setup</code> checks once which ones you can use and proposes the closest equivalent where one is missing, and you confirm. The reviewer runs on a different model than the lead agent, because a model tends to miss its own family's mistakes.</p>
 </section>
 
 <section>
   <p class="note">the shape</p>
-  <h2>Your session stays clean</h2>
+  <h2>You only hear what matters</h2>
   <p>Your own session hands the request to a lead agent (the orchestrator) running in the background and hears back only when the run needs an answer, and once with the final report. Test output and review rounds never reach it. Below the lead agent the tree is wide but one level deep: for a large task, builders run in parallel and the lead agent joins their parts one at a time into one version. The reviewer checks that version and reports back to the lead agent.</p>
   <div class="figure" role="img" aria-label="You talk to your own session. It hands the request to an orchestrator in the background and hears back only for a question or the final report. For a large task the orchestrator starts builders in parallel and joins their parts one at a time into one commit. The reviewer checks that commit and reports back to the orchestrator, at most three rounds.">
     <svg viewBox="0 0 760 345" xmlns="http://www.w3.org/2000/svg">
@@ -154,7 +154,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
       <g class="handdim" font-size="17">
         <text x="87" y="214" text-anchor="middle">in the background</text>
         <text x="510" y="214" text-anchor="middle" font-size="15">lead agent joins</text>
-        <text x="688" y="214" text-anchor="middle">another company</text>
+        <text x="688" y="214" text-anchor="middle">different model</text>
         <text x="305" y="98" text-anchor="middle">large tasks only · in parallel · own files</text>
         <text x="430" y="310" text-anchor="middle">verdict · at most three rounds</text>
         <text x="112" y="142" font-size="15">question</text><text x="112" y="158" font-size="15">or report</text>
@@ -167,7 +167,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 
 <section>
   <p class="note">your part</p>
-  <h2>You are needed three times</h2>
+  <h2>Where it matters, you're the boss</h2>
   <div class="grid3">
     <div class="card frame"><span class="n">1</span><h3>Direct</h3><p>Write the request the way you would say it. The models come from your setup.</p></div>
     <div class="card frame"><span class="n">2</span><h3>Confirm</h3><p>Say yes to the criteria the factory proposes, or correct them. After that the run stops only for a sensitive change or a missing login.</p></div>
@@ -177,8 +177,8 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
 
 <section>
   <p class="note">the most important step</p>
-  <h2>Criteria with a clear end</h2>
-  <p>The reviewer checks every criterion. A criterion with no end gives it something new to find every round, and the run stops after three rounds without approval. So the factory writes the criteria for you: it turns your request into concrete examples and asks you to confirm them before it builds.</p>
+  <h2>Agree on what done looks like</h2>
+  <p>A vague wish has no finish line: the reviewer keeps finding new cases, and the run ends after three rounds without a result. So the factory writes the criteria for you: it turns your request into concrete examples and asks you to confirm them before it builds. You get what you meant.</p>
   <div class="grid2">
     <div class="ex frame dashed"><span class="tag dim">you write</span><q>/factory Make slugify handle accented characters.</q><p>Fine as it is. You do not need to be good at prompts.</p></div>
     <div class="ex frame"><span class="tag">the factory proposes</span><q>AC-1 slugify('Crème Brûlée!') == 'creme-brulee'<br>AC-2 slugify('Åsa') == 'asa'<br>Build this?</q><p>Say yes, or correct an example. A wrong criterion is cheaper to fix now than after a review round.</p></div>
@@ -191,36 +191,41 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
   <p>A run reports done only when all four hold for the final version. A missing, skipped or timed-out check counts as failed, and the agent's own summary never counts.</p>
   <ul class="checks">
     <li>The lead agent ran the automatic checks (build, test, lint), and they passed.</li>
-    <li>The reviewer approved this exact version (<code>APPROVE</code>).</li>
     <li>Every example works (<code>pass</code>), based on what the reviewer itself saw.</li>
+    <li>The reviewer approved this exact version (<code>APPROVE</code>).</li>
     <li>You approved anything sensitive.</li>
   </ul>
   <p class="dim">If the third review round does not approve, you get the working copy marked <strong>not verified</strong> with the open findings, and you decide.</p>
 </section>
 
 <section>
-  <p class="note">rules</p>
-  <h2>What the factory never does</h2>
+  <p class="note">guard rails</p>
+  <h2>House rules</h2>
   <ul class="never">
-    <li>Approve its own work, or report a check it did not run.</li>
-    <li>Weaken a test or an automatic check to get a pass.</li>
-    <li>Share, release, or change logins, secrets or automatic checks without your approval.</li>
-    <li>Switch account or environment when a login is missing.</li>
-    <li>Remove or reword a line in your project's instructions for agents (<code>AGENTS.md</code>). It only adds.</li>
-    <li>Edit itself during a run. Lessons come back as suggestions in the report.</li>
+    <li>Never approve its own work, or report a check it did not run.</li>
+    <li>Never weaken a test or an automatic check to get a pass.</li>
+    <li>Never share, release, or change logins, secrets or automatic checks without your approval.</li>
+    <li>Never switch account or environment when a login is missing.</li>
+    <li>Never remove or reword a line in your project's instructions for agents (<code>AGENTS.md</code>). It only adds.</li>
+    <li>Never edit itself during a run. Lessons come back as suggestions in the report.</li>
   </ul>
 </section>
 
 <section>
   <p class="note">get started</p>
-  <h2>Install, set up, direct</h2>
+  <h2>Just say what you want</h2>
+  <p>In any project, write the request the way you would say it:</p>
+<pre class="frame">/factory Add CSV export to the orders page.</pre>
+  <p class="dim">The factory proposes the acceptance criteria and asks before it builds. A project needs no setup. On the first run the factory finds how to build and test it and writes that down in <code>AGENTS.md</code>, the project's instructions for agents. If the project already has one, it only adds what is missing and never changes what is there. Keep it, and later runs start faster.</p>
+</section>
+
+<section>
+  <p class="note">first time only</p>
+  <h2>Install once</h2>
   <ul class="checks">
     <li><strong>Install</strong> the factory in every coding agent you use with one command: <code>npx skills add emcap-ab/software-factory -g</code></li>
     <li><strong>Set up</strong> once on each machine: run <code>/factory-setup</code>. It checks which agents and models you can use and asks you to confirm a model for each role. If your agent does not know the command, the install did not reach it.</li>
-    <li><strong>Direct</strong> the factory, in any project:</li>
   </ul>
-<pre class="frame">/factory Add CSV export to the orders page.</pre>
-  <p class="dim">The factory proposes the acceptance criteria and asks before it builds. A project needs no setup. On the first run the factory finds how to build and test it and writes that down in <code>AGENTS.md</code>, the project's instructions for agents. If the project already has one, it only adds what is missing and never changes what is there. Keep it, and later runs start faster.</p>
 </section>
 
 </div>
