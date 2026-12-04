@@ -215,7 +215,7 @@ hr.stroke { border: 0; height: 12px; margin: 0; background: none; }
     <li><strong>Direct</strong> the factory, in any repository:</li>
   </ul>
 <pre class="frame">/factory Add CSV export to the orders page.</pre>
-  <p class="dim">The factory proposes the acceptance criteria and asks before it builds. A repository needs no setup. On the first run the factory finds the build and test commands and proposes an <code>AGENTS.md</code> as a separate commit. Keep it, and later runs start faster.</p>
+  <p class="dim">The factory proposes the acceptance criteria and asks before it builds. A repository needs no setup. On the first run the factory finds the build and test commands and proposes an <code>AGENTS.md</code> as a separate commit. If the repository already has one, it only adds what is missing and never changes what is there. Keep it, and later runs start faster.</p>
 </section>
 
 </div>

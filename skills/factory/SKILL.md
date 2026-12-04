@@ -47,7 +47,7 @@ When it ends, read the report. If it starts with `Needs you:`, ask the user, the
 1. Read the request. Fetch an issue or ticket with the forge's CLI (`gh`, `az`) when one is logged in.
 2. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI. Otherwise work them out from the repository.
 3. Write acceptance criteria `AC-1` to `AC-n`. The user may write loosely; making the criteria checkable is your job. Each criterion needs a clear end that the reviewer can check: an input and its expected result, a command and its expected output, or a limit. Write the cases themselves as the criterion, such as "these five inputs give these outputs", for what matters in this repository. A rule with examples, such as "strip accents, for example Café", still has no end, because the reviewer tests cases you did not list. Add a criterion for an edge case only when the user would care about it. For a question the code does not answer, choose the conventional option and list it as an assumption.
-4. Show the user the criteria and assumptions in plain words, with any open question, and ask whether to build this. In a background run, end with `Needs you:` and the criteria; the user answers when the run resumes. Skip this only when the user's criteria were already concrete and you added nothing, or when the user said not to ask.
+4. Show the user the criteria and assumptions in plain words, with any open question and the exact lines you will add to `AGENTS.md` (see step 3.2), and ask whether to build this. In a background run, end with `Needs you:` and the criteria; the user answers when the run resumes. Skip this only when the user's criteria were already concrete and you added nothing, or when the user said not to ask.
 
 ## 2. Plan
 
@@ -56,7 +56,7 @@ Cover the goal, the files, the tests, the risks and the assumptions. A one-file 
 ## 3. Build
 
 1. Branch `factory/<short-slug>` from the default branch or the base the user named. If the tree has changes you did not make, use a `git worktree`.
-2. If there is no `AGENTS.md`, add one from `templates/AGENTS.md` with the commands, as the first commit. Do not edit an existing one without approval.
+2. Keep what the repository already says. If there is no `AGENTS.md`, add one from `templates/AGENTS.md` with the commands, as the first commit. If a `CLAUDE.md` or another agent file holds instructions, take the commands from it and point to it instead of copying its text. If `AGENTS.md` exists and lacks something this run needed, such as a test command, add only the missing lines in the matching section, in the first commit. Never remove, reword or reorder a line that is there.
 3. Make the change, with a test for each criterion where practical. For a large task, see "Parallel builders" below.
 4. Run every command. All must pass. Note each exit code.
 5. Commit everything. Review covers committed code only.
@@ -114,13 +114,14 @@ Ask once, briefly, with your recommendation. In a background run, end with `Need
 
 - The criteria, before you build (step 1).
 - Three rounds ended without approval.
-- A sensitive change or action: push, PR, merge, deploy, migration, deleting data, or changes to auth, secrets, CI, test configuration, an existing `AGENTS.md` or `CLAUDE.md`, or a path `AGENTS.md` marks as sensitive.
+- A sensitive change or action: push, PR, merge, deploy, migration, deleting data, or changes to auth, secrets, CI, test configuration, an existing `AGENTS.md` or `CLAUDE.md` beyond the lines the user approved in step 1, or a path `AGENTS.md` marks as sensitive.
 - A tool or login is missing. Never switch to another account or environment.
 
 ## Rules
 
 - Never approve your own work or report a check you did not run.
 - Never weaken a test, lint rule or CI step to get a pass.
+- Never remove or reword a line in an existing `AGENTS.md` or `CLAUDE.md`. Only add.
 - Never print secrets.
 - This skill holds only what is true in every repository. Facts about one repository go in its `AGENTS.md`.
 - Do not edit this skill during a run. Suggest changes in the report.
