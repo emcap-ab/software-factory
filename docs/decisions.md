@@ -4,6 +4,7 @@ The decisions behind the factory, newest first. Earlier designs (a workflow engi
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-04 | No task-graph layer inside the factory. The shape stays one line with at most one fan-out and fan-in. A layer that schedules many dependent tickets, each a factory run, would be a separate skill above the factory, tried first on a real epic. | For one change in one repository, review takes the time, not scheduling. A graph layer would bring back an engine to maintain. Across many tickets, dependencies and parallel runs start to matter. |
 | 2026-12-04 | The orchestrator writes the acceptance criteria, turns vague wishes into concrete cases, and asks the user to confirm them before it builds. | Users are not all good at writing prompts. A criterion with no clear end made a test run hit the round cap; correcting it before the build costs one sentence. |
 | 2026-12-03 | Large tasks may use up to four parallel builders under a short contract. Builders edit only their own files in their own checkout and do not commit; the orchestrator joins the parts one at a time. | Parallel work saves time, and the join keeps one order on the branch and one commit to review. |
 | 2026-12-03 | A run is one line of checkpoints with one writer. Only the orchestrator commits; every other role reports back to it. | Every change has one place in one order, and every review refers to one exact commit. Nothing can change under a reviewer. |
