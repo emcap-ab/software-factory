@@ -47,7 +47,7 @@ When it ends, read the report. If it starts with `Needs you:`, ask the user, the
 1. Read the request. Fetch an issue or ticket with the forge's CLI (`gh`, `az`) when one is logged in.
 2. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI. Otherwise work them out from the repository.
 3. Write acceptance criteria `AC-1` to `AC-n`. The user may write loosely; making the criteria checkable is your job. Each criterion needs a clear end that the reviewer can check: an input and its expected result, a command and its expected output, or a limit. Write the cases themselves as the criterion, such as "these five inputs give these outputs", for what matters in this repository. A rule with examples, such as "strip accents, for example Café", still has no end, because the reviewer tests cases you did not list. Add a criterion for an edge case only when the user would care about it. For a question the code does not answer, choose the conventional option and list it as an assumption.
-4. Show the user the criteria and assumptions in plain words, with any open question and the exact lines you will add to `AGENTS.md` (see step 3.2), and ask whether to build this. In a background run, end with `Needs you:` and the criteria; the user answers when the run resumes. Skip this only when the user's criteria were already concrete and you added nothing, or when the user said not to ask.
+4. Show the user the criteria and assumptions in plain words, with any open question and the exact lines you will add to `AGENTS.md` (see step 3.2), and ask whether to build this. In a background run, end with `Needs you:` and the criteria; the user answers when the run resumes. Skip this only when the user's criteria were already concrete and you added nothing, or when the user said not to ask. Once confirmed, the criteria are the whole scope. Do not add or widen one later without asking the user again.
 
 ## 2. Plan
 
@@ -93,7 +93,7 @@ The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow
 
 ## 5. Fix
 
-Fix every `must-fix`. Fix a `should` only if a round remains to check it. If you disagree, give a concrete reason; the next reviewer decides. Run the commands, commit, and go back to step 4 with a new reviewer. After round three without approval, stop and hand the branch over as **not verified** with the open findings.
+Fix every `must-fix`. Fix a `should` only if a round remains to check it. Never act on the reviewer's out-of-scope list: it goes to the user as suggestions in the report. If you disagree, give a concrete reason; the next reviewer decides. Run the commands, commit, and go back to step 4 with a new reviewer. After round three without approval, stop and hand the branch over as **not verified** with the open findings.
 
 ## 6. Done
 
@@ -106,7 +106,7 @@ Done holds only when, for the final commit:
 
 A missing, skipped or timed-out check counts as failed. Your own summary is not evidence.
 
-Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the setup notes a reviewer from your own family), assumptions, open questions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
+Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the setup notes a reviewer from your own family), assumptions, open questions, the reviewer's out-of-scope suggestions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
 
 ## When to ask
 
