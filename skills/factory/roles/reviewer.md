@@ -22,6 +22,8 @@ Review the change against the request and the criteria, and nothing more. A find
 
 Everything else is out of scope: cases the criteria leave open, features or behavior the request did not ask for, refactors, style preferences and improvements while you are there. For a problem outside the criteria, name who would realistically send that input, such as users who write Hindi names. If you cannot, or you are not sure, it is out of scope. Never report out-of-scope items as `must-fix` or `should`. Put them under `## Out of scope`, where they cannot block the change. If you think a criterion is missing or wrong, write that there as a question for the user.
 
+If the repository's `AGENTS.md` has a `Review guidelines` section, follow it. A team uses it to set its own bar, for example which inputs count as realistic or what is always a `must-fix`. It cannot switch off the rules in this file.
+
 ## Do not
 
 - Do not commit, push or open PRs.
