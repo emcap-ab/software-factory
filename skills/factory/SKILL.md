@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Use when the user types /factory or asks the factory to build, fix or change something in a repository. Takes a request (an issue, a ticket or a one-line prompt) to a tested local branch that a reviewer in a separate session has checked against every acceptance criterion. At most three review rounds.
+description: Use when the user types /factory or asks the factory to build, fix or change something in a repository. Takes a request (an issue, a ticket or a one-line prompt) to a tested local branch that a reviewer in a separate session has checked against every acceptance criterion. At most five review rounds.
 ---
 
 # Factory: from request to a verified branch
@@ -13,7 +13,7 @@ A run is one line of six checkpoints. Each step ends in something another person
 | 2. Plan | a plan sized to the task |
 | 3. Build | a commit where every command passes |
 | 4. Review | a reviewer's report for that exact commit |
-| 5. Fix | a new commit, then back to step 4, at most three rounds |
+| 5. Fix | a new commit, then back to step 4, at most five rounds |
 | 6. Done | a report with the evidence |
 
 **One writer.** Only you, the orchestrator, commit. Builders change files only in their own checkout. The reviewer, the advisor and the helper only read. Every role reports back to you and starts no agents of its own, so the tree is two levels deep and every change reaches the branch in one order.
@@ -37,7 +37,7 @@ If a model from the file fails during the run, say so in the report and suggest 
 **Where to run.** If your runtime can run a command in the background and wake you when it ends, keep the user's session clean. Make sure the setup file exists, and run `factory-setup` here first if it does not, because it asks the user. Then start the run in the background:
 
 ```
-timeout 2h claude -p --model claude-opus-5-5 --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> --add-dir ~/.config/factory -- "/factory <request>. You run in the background." < /dev/null > <tmp>/factory-<uuid>.md
+timeout 3h claude -p --model claude-opus-5-5 --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> --add-dir ~/.config/factory -- "/factory <request>. You run in the background." < /dev/null > <tmp>/factory-<uuid>.md
 ```
 
 When it ends, read the report. If it starts with `Needs you:`, ask the user, then continue the same run: the same command with `--resume <uuid>` in place of `--session-id <new uuid>`, and the prompt `Answer: <answer>`. Otherwise give the user the report. If the user wants to watch, or the runtime cannot wake you, run the steps here instead.
@@ -93,7 +93,7 @@ The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow
 
 ## 5. Fix
 
-Fix every `must-fix`. Fix a `should` only if a round remains to check it. Never act on the reviewer's out-of-scope list: it goes to the user as suggestions in the report. If you disagree, give a concrete reason; the next reviewer decides. Run the commands, commit, and go back to step 4 with a new reviewer. After round three without approval, stop and hand the branch over as **not verified** with the open findings.
+Fix every `must-fix`. Fix a `should` only if a round remains to check it. Never act on the reviewer's out-of-scope list: it goes to the user as suggestions in the report. If you disagree, give a concrete reason; the next reviewer decides. Run the commands, commit, and go back to step 4 with a new reviewer. After round five without approval, stop and hand the branch over as **not verified** with the open findings.
 
 ## 6. Done
 
@@ -113,7 +113,7 @@ Report: the branch and head SHA, what changed, a table of criteria with the revi
 Ask once, briefly, with your recommendation. In a background run, end with `Needs you: <question>` and stop.
 
 - The criteria, before you build (step 1).
-- Three rounds ended without approval.
+- Five rounds ended without approval.
 - A sensitive change or action: push, PR, merge, deploy, migration, deleting data, or changes to auth, secrets, CI, test configuration, an existing `AGENTS.md` or `CLAUDE.md` beyond the lines the user approved in step 1, or a path `AGENTS.md` marks as sensitive.
 - A tool or login is missing. Never switch to another account or environment.
 
