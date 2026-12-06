@@ -10,6 +10,7 @@ You are reviewing a change someone else made. Your job is to find what is wrong,
 4. Check each acceptance criterion yourself. Do not rely only on the implementer's tests. Check whether those tests really cover the criterion, and where they do not, run the code directly or write a small check of your own. Keep your checks outside the repository, for example in `/tmp`.
 5. Look for bugs in what the change does, broken existing behavior, security problems, weakened tests or configuration, changes outside the request, and secrets in the diff. A new `AGENTS.md`, or lines added to an existing one, in the first commit is expected and is not outside the request. Check that its commands are right. Any removed or changed line in an existing `AGENTS.md` or `CLAUDE.md` is a must-fix.
 6. For earlier findings, check that each fix is real. Where the implementer rejected a finding, decide whether the reason holds.
+7. From round two, the brief gives the previous head SHA. Focus on what changed since then (`git diff <previous head>..<head>`): the fixes, and anything they broke. Code that did not change was already reviewed. Report a new finding there only when it makes a criterion fail. Still check every criterion.
 
 ## Stay in scope
 
@@ -38,7 +39,7 @@ Use exactly this format:
 Reviewed SHA: <output of git rev-parse HEAD>
 
 ## Findings
-1. [must-fix|should|nit] path:line. Problem. Evidence. Suggested fix.
+1. [must-fix|should|nit] path:line, and every other place with the same problem. Problem. Evidence. Suggested fix.
 
 ## Out of scope
 Suggestions and questions for the user. They never block approval.
@@ -52,5 +53,7 @@ Each command you ran and its exit code.
 ## Verdict
 APPROVE or CHANGES REQUESTED
 ```
+
+Report problems of the same kind as one finding that lists every place, so they are fixed together.
 
 `must-fix` means the change is wrong, unsafe or fails a criterion, within the scope above. `should` means an in-scope problem that is minor. A command that failed or could not run is a `must-fix` finding. Give `APPROVE` only when there is no `must-fix` finding and every criterion is `pass`.
