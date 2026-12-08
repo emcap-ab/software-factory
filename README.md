@@ -16,8 +16,6 @@ Pick your agents when asked. Then run `/factory-setup` once on each machine: it 
 npx skills update -g
 ```
 
-It fetches the latest main.
-
 ## Use
 
 ```
