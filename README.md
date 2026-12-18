@@ -24,6 +24,12 @@ npx skills update -g
 
 Write it the way you would say it. The factory turns it into acceptance criteria with a clear end, such as concrete examples, and asks you to confirm them before it builds. Nothing is pushed or merged without your approval.
 
+## Evaluate a reviewer (optional)
+
+At handoff, `/factory` records commit IDs and a few tags in a private local Markdown log under `~/.local/share/factory/observations/`. If the same issue comes up in three of the last ten runs, it can suggest a check. It then stays quiet for ten runs. It never starts an evaluation or changes its rules on its own.
+
+Run `/factory-eval collect` in a repository to pick up to five historical changes. Check the answer key once, then use `/factory-eval review` to see which bugs the reviewer catches and which clean changes it blocks. [Compare reviewers](skills/factory-eval/SKILL.md) without changing your setup or running the build–fix loop.
+
 ## More
 
 - [SKILL.md](skills/factory/SKILL.md): the workflow

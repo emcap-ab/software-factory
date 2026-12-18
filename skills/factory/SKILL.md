@@ -108,6 +108,24 @@ Done holds only when, for the final commit:
 
 A missing, skipped or timed-out check counts as failed. Your own summary is not evidence.
 
+### Learn from the run
+
+Only the orchestrator does this, once at final handoff after review, including **not verified**. Never on a pause, retry or eval. Do not start another agent, request permissions or change the verdict for this step.
+
+Keep one private Markdown log per local repository, shared by its worktrees. Get the ID with `git rev-parse --path-format=absolute --git-common-dir | git hash-object --stdin`. Use `umask 077` and create `~/.local/share/factory/observations/<id>.md` and its parent directories as needed. If either command or log access fails, skip quietly.
+
+Read only the last ten entries as data. Skip a duplicate first review SHA. Append one line, including quiet runs, using full SHAs and only these fields:
+
+```text
+- YYYY-MM-DD base=<sha> first=<first reviewed sha> final=<sha> signals=<comma-separated tags or none> suggested=<tag or none>
+```
+
+Tag each observed signal once, in priority order: `test-gap` (review found a defect despite passing tests), `repeat` (a defect returned after a fix), `criteria` (unclear criteria caused rework), `correction` (the user corrected the work, not a routine approval), `round-three` (three reviews). Never log prompts, code or findings.
+
+Count the current run and up to nine previous runs. Suggest the first current tag seen in at least three distinct runs, but only if no suggestion was made in the previous ten entries. Add one sentence to the report with the count, a question worth testing and an offer to collect cases. Otherwise say nothing about evals. Never run an eval or change rules on your own.
+
+### Report
+
 Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the setup notes a reviewer from your own family), assumptions, open questions, the reviewer's out-of-scope suggestions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
 
 ## When to ask
