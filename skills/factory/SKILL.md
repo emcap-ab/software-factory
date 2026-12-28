@@ -22,7 +22,13 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 
 ## Before you start
 
-**Models.** Read `~/.config/factory/setup.md`. If it is missing, run the `factory-setup` skill first, then continue. Use the reviewer row for the agent you run in, and the advisor and helper rows. Builders use your own model. A request that names a model overrides the file for that run.
+**Models.** Once per new run, before sending work to any agent:
+
+1. Read `~/.config/factory/setup.md`. If missing, run `factory-setup` here and use its confirmed choices without asking again. Otherwise follow [Recommended models](../factory-setup/SKILL.md#recommended-models). Compare the current top tier with your actual model, the reviewer for your CLI, the advisor and the helper, even if all saved IDs still work.
+2. Show one short line of recommendations: `role: current → recommended (why)`. Offer upgrades together, only where the choice falls short. Honor explicit preferences in Notes and model requests for this run: show the top tier but don't ask to override them. Keep approved choices if the ranking is unclear or no change is accepted.
+3. If the user wants a different orchestrator, tell them how to switch and pause for the change. For newly chosen role models, run the [access check](../factory-setup/SKILL.md#access-check) before use. If it fails, explain and ask; never silently substitute. Save changes only through `/factory-setup` on request.
+
+Keep the selected CLIs and exact model IDs fixed through background work, resumes and review retries. Builders use your actual model.
 
 | Role | File |
 |---|---|
@@ -32,12 +38,12 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 | Advisor, optional | `roles/advisor.md` |
 | Helper, optional | `roles/helper.md` |
 
-If a model from the file fails during the run, say so in the report and suggest running `/factory-setup` again.
+If a selected model fails during the run, follow that role's failure rule and report it. Never silently change models.
 
-**Where to run.** If your runtime can run a command in the background and wake you when it ends, keep the user's session clean. Make sure the setup file exists, and run `factory-setup` here first if it does not, because it asks the user. Then start the run in the background:
+**Where to run.** If your runtime can wake you when a background run ends, pass it the selected roles and models. Do not repeat model selection there or on resume. This example is for Claude Code; never change CLI or model just to run in the background:
 
 ```
-timeout 2h claude -p --model claude-opus-5-5 --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> --add-dir ~/.config/factory -- "/factory <request>. You run in the background." < /dev/null > <tmp>/factory-<uuid>.md
+timeout 2h claude -p --model <orchestrator-model> --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> --add-dir ~/.config/factory -- "/factory <request>. You run in the background. Models already selected: <roles, CLIs and exact IDs>." < /dev/null > <tmp>/factory-<uuid>.md
 ```
 
 When it ends, read the report. If it starts with `Needs you:`, ask the user, then continue the same run: the same command with `--resume <uuid>` in place of `--session-id <new uuid>`, and the prompt `Answer: <answer>`. Otherwise give the user the report. If the user wants to watch, or the runtime cannot wake you, run the steps here instead.
@@ -67,7 +73,7 @@ Split the work only when it falls into parts that own different files, and the c
 
 1. Write the contract: the parts, the files each part owns, and the interfaces between them.
 2. For each part, create its own checkout from your branch's last commit: `git worktree add -b factory/<slug>-<part> <tmp>/build-<part> <sha>`.
-3. Start the builders in parallel, each in its own checkout, and wait for all of them:
+3. Start the builders in parallel on your own runtime, each in its own checkout, and wait for all of them. If you cannot use your own model, build it yourself. Claude Code example:
    `cd <tmp>/build-<part> && timeout 45m claude -p --model <your model> --effort high --permission-mode acceptEdits --allowedTools Bash Read Edit Write --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/build-<part>.md`
    The brief holds: "Read `<this skill's folder>/roles/builder.md` and follow it", the contract, the part, its files, the criteria it serves and the commands.
 4. Join the parts one at a time: read the builder's report, commit only the files that part owns in its checkout, and merge its branch into yours. A conflict or a broken interface means the contract was wrong; fix it yourself.
@@ -81,7 +87,7 @@ Check out the commit for the reviewer, so it cannot touch your branch:
 git worktree add --detach <tmp>/review-<n> <head-sha>
 ```
 
-Start a new session there with the reviewer from the setup file:
+Start a new session there with the reviewer selected for this run:
 
 - Codex: `timeout 30m codex exec -C <tmp>/review-<n> --sandbox workspace-write -m <reviewer> -c model_reasoning_effort="high" -o <tmp>/review-<n>.md "<brief>" < /dev/null`
 - Claude: `cd <tmp>/review-<n> && timeout 30m claude -p --model <reviewer> --permission-mode acceptEdits --allowedTools Bash --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/review-<n>.md`
@@ -93,7 +99,7 @@ The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow
 
 ## 5. Fix
 
-Fix every `must-fix`. When a finding lists several places with the same problem, fix the pattern everywhere in the change, not only the places listed. Fix a `should` only if a round remains to check it. Never act on the reviewer's out-of-scope list: it goes to the user as suggestions in the report. If you disagree, give a concrete reason; the next reviewer decides. Run the commands, commit, and go back to step 4 with a new reviewer.
+Fix every `must-fix`. When a finding lists several places with the same problem, fix the pattern everywhere in the change, not only the places listed. Fix a `should` only if a round remains to check it. Never act on the reviewer's out-of-scope list: it goes to the user as suggestions in the report. If you disagree, give a concrete reason; the next review decides. Run the commands, commit, and go back to step 4 with the same reviewer model in a fresh session.
 
 If round two still has a `must-fix`, or a finding came back after you fixed it, do not patch again. Step back and reconsider the approach with the advisor, and change it if it is the cause. After round three without approval, stop and hand the branch over as **not verified** with the open findings, and say whether you think the approach is wrong and what you would try instead.
 
@@ -126,7 +132,7 @@ Count the current run and up to nine previous runs. Suggest the first current ta
 
 ### Report
 
-Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the setup notes a reviewer from your own family), assumptions, open questions, the reviewer's out-of-scope suggestions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
+Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the reviewer was from your own family), assumptions, open questions, the reviewer's out-of-scope suggestions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
 
 ## When to ask
 

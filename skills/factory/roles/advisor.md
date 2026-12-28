@@ -4,7 +4,7 @@ A strong model you consult on hard parts: the plan for a large or ambiguous task
 
 Send it one question with only the context it needs. It reads and answers. It does not edit.
 
-Use the CLI that the setup file names for the advisor:
+Use the advisor CLI and model selected for this run:
 
 - Claude: `timeout 15m claude -p --model <advisor> --permission-mode plan -- "<question>" < /dev/null`
 - Codex: `timeout 15m codex exec --sandbox read-only -m <advisor> "<question>" < /dev/null`

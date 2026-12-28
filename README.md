@@ -8,7 +8,7 @@ From a request to a verified branch. An orchestrator builds, a reviewer from ano
 npx skills add emcap-ab/software-factory -g
 ```
 
-Pick your agents when asked. Then run `/factory-setup` once on each machine: it checks which agents and models you can use, proposes a model for each role, and saves your choice.
+Pick your agents when asked. Then run `/factory-setup` once on each machine. It checks access, recommends the strongest available models for each role and saves your choices.
 
 ## Update
 
@@ -23,6 +23,8 @@ npx skills update -g
 ```
 
 Write it the way you would say it. The factory turns it into acceptance criteria with a clear end, such as concrete examples, and asks you to confirm them before it builds. Nothing is pushed or merged without your approval.
+
+Every new `/factory` run checks the current model catalogs and suggests upgrades, even if your saved models still work. You decide whether to switch. A model named in the request applies to that run only. Use `/factory-setup` to save a new default.
 
 ## Evaluate a reviewer (optional)
 
