@@ -1,5 +1,3 @@
-# Checks that every skill in skills/ is complete and installs.
-# A push to main is the release, so this is the only check before people run `npx skills update -g`.
 name: Check skill
 
 on:
@@ -21,27 +19,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Frontmatter has name and description
-        run: |
-          failed=0
-          for f in skills/*/SKILL.md; do
-            dir=$(basename "$(dirname "$f")")
-            if [ "$(head -1 "$f")" != "---" ]; then echo "::error file=$f::SKILL.md must start with --- frontmatter"; failed=1; continue; fi
-            fm=$(awk 'NR==1{next} /^---$/{exit} {print}' "$f")
-            echo "$fm" | grep -qx "name: $dir" || { echo "::error file=$f::frontmatter needs 'name: $dir'"; failed=1; }
-            echo "$fm" | grep -qE '^description: .{20,}' || { echo "::error file=$f::frontmatter needs a description"; failed=1; }
-          done
-          exit $failed
-
-      - name: Referenced files exist
-        run: |
-          missing=0
-          for d in skills/*/; do
-            for p in $(grep -rhoE '(roles|templates)/[A-Za-z0-9_.-]+' "$d" | sed 's/\.$//' | sort -u); do
-              [ -f "$d$p" ] || { echo "::error::$d$p is referenced but missing"; missing=1; }
-            done
-          done
-          exit $missing
+      - name: Check skill headers and file references
+        run: node scripts/check-skills.mjs
 
       - name: Installs with npx skills
         env:
@@ -50,11 +29,5 @@ jobs:
           export HOME="$RUNNER_TEMP/home"
           mkdir -p "$HOME"
           npx -y skills@latest add ./ -g -y --agent claude-code codex
-          for d in skills/*/; do
-            name=$(basename "$d")
-            [ -f "$HOME/.agents/skills/$name/SKILL.md" ] || { echo "::error::$name was not installed"; exit 1; }
-            [ -f "$HOME/.claude/skills/$name/SKILL.md" ] || { echo "::error::$name is not linked for Claude Code"; exit 1; }
-          done
-          for f in roles/reviewer.md templates/AGENTS.md; do
-            [ -f "$HOME/.agents/skills/factory/$f" ] || { echo "::error::install is missing factory/$f"; exit 1; }
-          done
+          diff -qr skills/ "$HOME/.agents/skills/"
+          diff -qr skills/ "$HOME/.claude/skills/"
