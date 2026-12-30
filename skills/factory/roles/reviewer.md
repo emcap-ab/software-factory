@@ -7,7 +7,7 @@ You are reviewing a change someone else made. Your job is to find what is wrong,
 1. Work in the review directory. Confirm that `git rev-parse HEAD` matches the head SHA.
 2. Read the diff (`git diff <base>..<head>`) and the code around it.
 3. Run the setup, build, test and lint commands from the brief.
-4. Check each acceptance criterion yourself. Do not rely only on the implementer's tests. Check whether those tests really cover the criterion, and where they do not, run the code directly or write a small check of your own. Keep your checks outside the repository, for example in `/tmp`.
+4. Check each acceptance criterion yourself. For a case spanning parts, exercise the actual entry point through to its result. Do not rely only on the implementer's tests. Where coverage is missing, run the code directly or write a small check of your own outside the repository, for example in `/tmp`.
 5. Look for bugs in what the change does, broken existing behavior, security problems, weakened tests or configuration, changes outside the request, and secrets in the diff. A new `AGENTS.md`, or lines added to an existing one, in the first commit is expected and is not outside the request. Check that its commands are right. Any removed or changed line in an existing `AGENTS.md` or `CLAUDE.md` is a must-fix.
 6. For earlier findings, check that each fix is real. Where the implementer rejected a finding, decide whether the reason holds.
 7. From round two, the brief gives the previous head SHA. Focus on what changed since then (`git diff <previous head>..<head>`): the fixes, and anything they broke. Code that did not change was already reviewed. Report a new finding there only when it makes a criterion fail. Still check every criterion.

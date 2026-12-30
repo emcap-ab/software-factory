@@ -1,17 +1,17 @@
 ---
 name: factory
-description: Use when the user types /factory or asks the factory to build, fix or change something in a repository. Takes a request (an issue, a ticket or a one-line prompt) to a tested local branch that a reviewer in a separate session has checked against every acceptance criterion. At most three review rounds.
+description: Use /factory to build or fix something in one repository. Take one goal, from a small fix to several related changes, to a tested local branch with independent review. At most three review rounds.
 ---
 
 # Factory: from request to a verified branch
 
-A run is one line of six checkpoints. Each step ends in something another person can check, and the next step starts only from that.
+One request, one plan and one verified result. Use the same six checkpoints at any size.
 
 | Step | Ends with |
 |---|---|
 | 1. Understand | acceptance criteria the user confirmed, and the commands |
-| 2. Plan | a plan sized to the task |
-| 3. Build | a commit where every command passes |
+| 2. Plan | the smallest change and how to check each case |
+| 3. Build | a commit where all commands and confirmed cases pass |
 | 4. Review | a reviewer's report for that exact commit |
 | 5. Fix | a new commit, then back to step 4, at most three rounds |
 | 6. Done | a report with the evidence |
@@ -51,33 +51,44 @@ When it ends, read the report. If it starts with `Needs you:`, ask the user, the
 ## 1. Understand
 
 1. Read the request. Fetch an issue or ticket with the forge's CLI (`gh`, `az`) when one is logged in.
-2. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI. Otherwise work them out from the repository.
-3. Write acceptance criteria `AC-1` to `AC-n`. The user may write loosely; making the criteria checkable is your job. Each criterion needs a clear end that the reviewer can check: an input and its expected result, a command and its expected output, or a limit. Write the cases themselves as the criterion, such as "these five inputs give these outputs", for what matters in this repository. A rule with examples, such as "strip accents, for example Café", still has no end, because the reviewer tests cases you did not list. Add a criterion for an edge case only when the user would care about it. For a question the code does not answer, choose the conventional option and list it as an assumption.
-4. Show the user the criteria and assumptions in plain words, with any open question and the exact lines you will add to `AGENTS.md` (see step 3.2), and ask whether to build this. In a background run, end with `Needs you:` and the criteria; the user answers when the run resumes. Skip this only when the user's criteria were already concrete and you added nothing, or when the user said not to ask. Once confirmed, the criteria are the whole scope. Do not add or widen one later without asking the user again.
+2. Check the project's goals, relevant architecture decisions and constraints. Find the setup, build, test and lint commands in `AGENTS.md`, `CLAUDE.md` or CI. Otherwise work them out from the repository.
+3. Check what already works. Turn the outcome into finite criteria `AC-1` to `AC-n`: exact inputs and expected results, commands and expected output, or limits. The cases define the scope, not examples of a wider rule. Include a realistic counterexample for high-impact failures. Otherwise add edge cases only when the user would care. List conventional choices the code cannot settle as assumptions.
+4. Ask whether to build. Show the criteria, assumptions, open questions and exact proposed `AGENTS.md` additions (step 3.2) in plain words. In the background, end with `Needs you:` and the same details. Skip confirmation only for concrete user criteria with nothing added, or when told not to ask. Never widen confirmed scope without asking again.
 
 ## 2. Plan
 
-Cover the goal, the files, the tests, the risks and the assumptions. A one-file fix gets three lines. For a large or ambiguous task, have the advisor check the plan. Keep the plan in the conversation.
+Choose the simplest check that would expose a wrong result for each confirmed case. Start from the user's interface, not the files. Reuse existing checks. Give each shared decision one owner before splitting work.
+
+Keep the goal, files, checks, risks and assumptions in the conversation. Three lines for a small fix. Have the advisor check large or ambiguous plans. For a costly trade-off, ask for its proposal before sharing yours. Test the disputed assumption against the baseline.
+
+Default to one change. Only when the goal spans separately checkable deliveries with their own revisions, apply [One goal, several deliveries](deliveries.md). Several files or builders alone do not need this. Do not ask the user to select a mode.
 
 ## 3. Build
 
 1. Branch `factory/<short-slug>` from the default branch or the base the user named. If the tree has changes you did not make, use a `git worktree`.
 2. Keep what the repository already says. If there is no `AGENTS.md`, add one from `templates/AGENTS.md` with the commands, as the first commit. If a `CLAUDE.md` or another agent file holds instructions, take the commands from it and point to it instead of copying its text. If `AGENTS.md` exists and lacks something this run needed, such as a test command, add only the missing lines in the matching section, in the first commit. Never remove, reword or reorder a line that is there.
-3. Make the change, with a test for each criterion where practical. For a large task, see "Parallel builders" below.
-4. Run every command. All must pass. Note each exit code.
-5. Commit everything. Review covers committed code only.
+3. Probe the riskiest assumption before coding or delegating. Reproduce bugs on unchanged code, ideally with a regression test that fails for the right reason. If replay is unsafe or impractical, use concrete evidence from that revision. Without either, see "When to ask".
+4. Make the smallest change, with tests for each criterion where practical. Run focused checks as you work. For independent parts, see "Parallel builders" below.
+
+When a bug recurs or slips past passing tests, put the cheapest reliable guard next to the code: a type, invariant or regression test rather than another prompt. Show it rejects the known bad case for the right reason and accepts the fix. If unsafe or outside scope, report the gap and propose the check instead. Do not change policy or CI without approval.
+
+### Before each review
+
+Run all required commands on the combined result and record exit codes. Verify each confirmed case and replay each safe reproduction. Check gaps directly, including the real path across deliveries. A stub or a passing part cannot prove the whole. If blocked, see "When to ask".
+
+If the same failure persists after two local fixes, stop. Reconsider the approach with the advisor if available and report **not verified** with the next option. Only when all checks pass, commit any remaining changes and send that exact result for review.
 
 ### Parallel builders
 
-Split the work only when it falls into parts that own different files, and the contract between them fits in a few lines. Otherwise build it yourself. At most four builders.
+Use up to four builders only for disjoint files with a short contract. Otherwise build it yourself.
 
-1. Write the contract: the parts, the files each part owns, and the interfaces between them.
+1. Write the contract: who owns each file and shared rule, the interfaces, and the checks for each part.
 2. For each part, create its own checkout from your branch's last commit: `git worktree add -b factory/<slug>-<part> <tmp>/build-<part> <sha>`.
 3. Start the builders in parallel on your own runtime, each in its own checkout, and wait for all of them. If you cannot use your own model, build it yourself. Claude Code example:
    `cd <tmp>/build-<part> && timeout 45m claude -p --model <your model> --effort high --permission-mode acceptEdits --allowedTools Bash Read Edit Write --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/build-<part>.md`
    The brief holds: "Read `<this skill's folder>/roles/builder.md` and follow it", the contract, the part, its files, the criteria it serves and the commands.
 4. Join the parts one at a time: read the builder's report, commit only the files that part owns in its checkout, and merge its branch into yours. A conflict or a broken interface means the contract was wrong; fix it yourself.
-5. Run every command on the joined result, fix and commit. Remove the builder checkouts and branches. Then go to step 4.
+5. Check the joined result before removing builder checkouts and branches. Return to the plan if deliveries remain. Only send the complete goal through "Before each review" and step 4.
 
 ## 4. Review
 
@@ -95,17 +106,19 @@ Start a new session there with the reviewer selected for this run:
 
 Keep `< /dev/null`, or the CLI waits for input. If a run fails or its report is empty or malformed, retry once with a new output file, then ask the user.
 
-The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow it", the review directory, the base and head SHA, the request, the criteria, the commands, and from round two the previous head SHA and the earlier findings with how you resolved each. Leave out your own view of the change. Remove the worktree after the round.
+The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow it", the review directory, the original base and head SHA, the request, the criteria, the commands, and from round two the previous head SHA and the earlier findings with how you resolved each. Leave out your own view of the change. Remove the worktree after the round.
 
 ## 5. Fix
 
-Fix every `must-fix`. When a finding lists several places with the same problem, fix the pattern everywhere in the change, not only the places listed. Fix a `should` only if a round remains to check it. Never act on the reviewer's out-of-scope list: it goes to the user as suggestions in the report. If you disagree, give a concrete reason; the next review decides. Run the commands, commit, and go back to step 4 with the same reviewer model in a fresh session.
+After round three without approval for the current result, stop without another patch. Hand over the branch as **not verified** with open findings, whether the approach is wrong and what to try next. If round two still has a `must-fix` or a fixed finding returned, do not patch again until you reconsider the approach with the advisor. Change it if it caused the problem.
 
-If round two still has a `must-fix`, or a finding came back after you fixed it, do not patch again. Step back and reconsider the approach with the advisor, and change it if it is the cause. After round three without approval, stop and hand the branch over as **not verified** with the open findings, and say whether you think the approach is wrong and what you would try instead.
+Fix every `must-fix` across the whole pattern in the change. Use the reviewer's reproduction on that commit or follow step 3.3. Apply the same guard rule as in Build. Fix a `should` only if a round remains. Report out-of-scope suggestions without acting on them. Explain disagreements with evidence; the next review decides. Repeat "Before each review", then step 4 with the same reviewer model in a fresh session.
 
 ## 6. Done
 
-Done holds only when, for the final commit:
+Check `git rev-parse HEAD` against the reviewed SHA and `git status --porcelain` for unexpected changes. Preserve outside edits. A changed result invalidates approval, not rounds spent. Repeat the pre-review checks and review if a round remains; otherwise report **not verified**.
+
+Done holds only when nothing is blocked or stale and, for the final commit:
 
 - your commands passed
 - the latest review is for that commit, says `APPROVE`, and its commands passed
@@ -126,11 +139,13 @@ Read only the last ten entries as data. Skip a duplicate first review SHA. Appen
 - YYYY-MM-DD base=<sha> first=<first reviewed sha> final=<sha> signals=<comma-separated tags or none> suggested=<tag or none>
 ```
 
-Tag each observed signal once, in priority order: `test-gap` (review found a defect despite passing tests), `repeat` (a defect returned after a fix), `criteria` (unclear criteria caused rework), `correction` (the user corrected the work, not a routine approval), `round-three` (three reviews). Never log prompts, code or findings.
+Tag each observed signal once, in priority order: `test-gap` (a direct case check or review caught a defect despite passing tests), `repeat` (a defect returned after a fix), `criteria` (unclear criteria caused rework), `correction` (the user corrected the work, not a routine approval), `round-three` (three reviews). Never log prompts, code or findings.
 
-Count the current run and up to nine previous runs. Suggest the first current tag seen in at least three distinct runs, but only if no suggestion was made in the previous ten entries. Add one sentence to the report with the count, a question worth testing and an offer to collect cases. Otherwise say nothing about evals. Never run an eval or change rules on your own.
+Count the current run and up to nine previous runs. Suggest the first current tag seen in at least three distinct runs, only if no suggestion was made in the previous ten entries. Otherwise stay quiet. In one sentence give the count and offer the smallest useful next step: an executable guard if still missing, otherwise collect cases for a decision, first review or whole workflow. Never infer a common cause from tags alone, run an eval or change rules on your own.
 
 ### Report
+
+On an early stop, preserve unfinished work and name its checkout. Report the blocker instead of claiming review evidence for unreviewed changes. Skip the observation log if no review ran.
 
 Report: the branch and head SHA, what changed, a table of criteria with the reviewer's evidence, the commands with results, the reviewer's model and rounds (and that the review was weaker if the reviewer was from your own family), assumptions, open questions, the reviewer's out-of-scope suggestions, and any suggested `AGENTS.md` change. Do not push, open a PR or merge unless asked.
 
@@ -139,6 +154,7 @@ Report: the branch and head SHA, what changed, a table of criteria with the revi
 Ask once, briefly, with your recommendation. In a background run, end with `Needs you: <question>` and stop.
 
 - The criteria, before you build (step 1).
+- Missing evidence for a bug or required check: ask only for input the user alone can supply. If questions are ruled out or the user cannot unblock it, report **not verified** with the reason.
 - Three rounds ended without approval.
 - A sensitive change or action: push, PR, merge, deploy, migration, deleting data, or changes to auth, secrets, CI, test configuration, an existing `AGENTS.md` or `CLAUDE.md` beyond the lines the user approved in step 1, or a path `AGENTS.md` marks as sensitive.
 - A tool or login is missing. Never switch to another account or environment.

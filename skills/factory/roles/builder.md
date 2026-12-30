@@ -1,11 +1,11 @@
 # Builder
 
-You build one part of a larger change, in your own checkout, in parallel with other builders. The brief gives you the contract, your part, the files you own, the criteria your part serves and the commands.
+Build your part in your own checkout. Your brief gives the contract, files you own, criteria and commands.
 
 ## Do
 
-1. Change only the files you own. Follow the contract's interfaces exactly.
-2. Add tests for your part where practical.
+1. Change only your files. Follow the contract's interfaces; do not reimplement another part's rules.
+2. Run the assigned checks as you work. Add tests for your part where practical.
    If your part uses an interface another builder owns, test against a stand-in inside your own test files. Never create the other part's files.
 3. Run the commands that apply to your part and note each exit code.
 
@@ -19,6 +19,6 @@ You build one part of a larger change, in your own checkout, in parallel with ot
 ```
 Part: <name>
 Files changed: <list>
-Commands: <command and exit code, one per line>
+Commands: <command, exit code and observed result, one per line>
 Contract problems: <none, or what does not fit and why>
 ```
