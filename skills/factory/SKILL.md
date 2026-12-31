@@ -22,13 +22,15 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 
 ## Before you start
 
-**Models.** Once per new run, before sending work to any agent:
+**Models.** Once per new run, before editing or delegating:
 
-1. Read `~/.config/factory/setup.md`. If missing, run `factory-setup` here and use its confirmed choices without asking again. Otherwise follow [Recommended models](../factory-setup/SKILL.md#recommended-models). Compare the current top tier with your actual model, the reviewer for your CLI, the advisor and the helper, even if all saved IDs still work.
-2. Show one short line of recommendations: `role: current → recommended (why)`. Offer upgrades together, only where the choice falls short. Honor explicit preferences in Notes and model requests for this run: show the top tier but don't ask to override them. Keep approved choices if the ranking is unclear or no change is accepted.
+1. Read `~/.config/factory/setup.md` (`CLI` also means `Runtime`). If missing, run [setup](../factory-setup/SKILL.md) here and use the confirmed choices without asking again. Otherwise follow [Recommended models](../factory-setup/SKILL.md#recommended-models). Match the reviewer row to your runtime and recheck independence against your actual model. Compare the strongest eligible models with the current choices even if all saved IDs still work.
+2. Show one short line of recommendations: `role: current → recommended (why)`. Offer upgrades and any missing reviewer together. Honor explicit preferences in Notes and model requests for this run: show the top tier but don't ask to override them. Keep eligible choices if the ranking is unclear or no change is accepted. Never ask to upgrade a role already at the top.
 3. If the user wants a different orchestrator, tell them how to switch and pause for the change. For newly chosen role models, run the [access check](../factory-setup/SKILL.md#access-check) before use. If it fails, explain and ask; never silently substitute. Save changes only through `/factory-setup` on request.
 
-Keep the selected CLIs and exact model IDs fixed through background work, resumes and review retries. Builders use your actual model.
+If you cannot lead or lack a qualified reviewer for this runtime, ask before editing. If unresolved, report **not verified**. Missing optional roles do not block the run.
+
+**Delegation.** Use the selected native interface or permitted CLI, never a workaround for host restrictions. Pin runtime and exact model through background work, resumes and retries. Follow the role file below. Give builders and reviewers their role instructions (inline if needed), brief and assigned checkout only. Enforce permissions and deadlines. Reject a model or workspace mismatch. Report failures; never silently substitute.
 
 | Role | File |
 |---|---|
@@ -38,15 +40,7 @@ Keep the selected CLIs and exact model IDs fixed through background work, resume
 | Advisor, optional | `roles/advisor.md` |
 | Helper, optional | `roles/helper.md` |
 
-If a selected model fails during the run, follow that role's failure rule and report it. Never silently change models.
-
-**Where to run.** If your runtime can wake you when a background run ends, pass it the selected roles and models. Do not repeat model selection there or on resume. This example is for Claude Code; never change CLI or model just to run in the background:
-
-```
-timeout 2h claude -p --model <orchestrator-model> --effort high --session-id <new uuid> --permission-mode acceptEdits --allowedTools Bash Read Edit Write Skill --add-dir <this skill's folder> --add-dir ~/.config/factory -- "/factory <request>. You run in the background. Models already selected: <roles, CLIs and exact IDs>." < /dev/null > <tmp>/factory-<uuid>.md
-```
-
-When it ends, read the report. If it starts with `Needs you:`, ask the user, then continue the same run: the same command with `--resume <uuid>` in place of `--session-id <new uuid>`, and the prompt `Answer: <answer>`. Otherwise give the user the report. If the user wants to watch, or the runtime cannot wake you, run the steps here instead.
+**Where to run.** Use the background only if the same runtime and model support both resume and completion notifications. Otherwise, or if the user wants to watch, stay here. Pass the selected roles, runtimes and exact IDs to a background run (two hours max). If its report starts with `Needs you:`, ask the user and resume that session with the answer. Never repeat selection. [CLI example](cli.md#background)
 
 ## 1. Understand
 
@@ -59,7 +53,7 @@ When it ends, read the report. If it starts with `Needs you:`, ask the user, the
 
 Choose the simplest check that would expose a wrong result for each confirmed case. Start from the user's interface, not the files. Reuse existing checks. Give each shared decision one owner before splitting work.
 
-Keep the goal, files, checks, risks and assumptions in the conversation. Three lines for a small fix. Have the advisor check large or ambiguous plans. For a costly trade-off, ask for its proposal before sharing yours. Test the disputed assumption against the baseline.
+Keep the goal, files, checks, risks and assumptions in the conversation. Three lines for a small fix. If available, have the advisor check large or ambiguous plans. For a costly trade-off, ask for its proposal before sharing yours. Test the disputed assumption against the baseline.
 
 Default to one change. Only when the goal spans separately checkable deliveries with their own revisions, apply [One goal, several deliveries](deliveries.md). Several files or builders alone do not need this. Do not ask the user to select a mode.
 
@@ -80,13 +74,11 @@ If the same failure persists after two local fixes, stop. Reconsider the approac
 
 ### Parallel builders
 
-Use up to four builders only for disjoint files with a short contract. Otherwise build it yourself.
+Use up to four builders only for disjoint files, each in its own worktree on your runtime and exact model. Otherwise build it yourself.
 
 1. Write the contract: who owns each file and shared rule, the interfaces, and the checks for each part.
 2. For each part, create its own checkout from your branch's last commit: `git worktree add -b factory/<slug>-<part> <tmp>/build-<part> <sha>`.
-3. Start the builders in parallel on your own runtime, each in its own checkout, and wait for all of them. If you cannot use your own model, build it yourself. Claude Code example:
-   `cd <tmp>/build-<part> && timeout 45m claude -p --model <your model> --effort high --permission-mode acceptEdits --allowedTools Bash Read Edit Write --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/build-<part>.md`
-   The brief holds: "Read `<this skill's folder>/roles/builder.md` and follow it", the contract, the part, its files, the criteria it serves and the commands.
+3. Start the builders in parallel in their assigned checkouts. Send the contract, part, files, criteria and commands. Wait for all reports (45 minutes per builder). [CLI example](cli.md#builder)
 4. Join the parts one at a time: read the builder's report, commit only the files that part owns in its checkout, and merge its branch into yours. A conflict or a broken interface means the contract was wrong; fix it yourself.
 5. Check the joined result before removing builder checkouts and branches. Return to the plan if deliveries remain. Only send the complete goal through "Before each review" and step 4.
 
@@ -98,19 +90,13 @@ Check out the commit for the reviewer, so it cannot touch your branch:
 git worktree add --detach <tmp>/review-<n> <head-sha>
 ```
 
-Start a new session there with the reviewer selected for this run:
+Start the selected reviewer in a fresh session in that worktree, without the builder's conversation. Allow 30 minutes. Send only the reviewer instructions, directory, original base and head SHA, request, criteria and commands. From round two, include the previous head SHA and earlier findings with their resolutions. Leave out your assessment. [CLI examples](cli.md#reviewer)
 
-- Codex: `timeout 30m codex exec -C <tmp>/review-<n> --sandbox workspace-write -m <reviewer> -c model_reasoning_effort="high" -o <tmp>/review-<n>.md "<brief>" < /dev/null`
-- Claude: `cd <tmp>/review-<n> && timeout 30m claude -p --model <reviewer> --permission-mode acceptEdits --allowedTools Bash --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/review-<n>.md`
-- OpenCode: `cd <tmp>/review-<n> && timeout 30m opencode run -m <reviewer> "<brief>" < /dev/null > <tmp>/review-<n>.md`
-
-Keep `< /dev/null`, or the CLI waits for input. If a run fails or its report is empty or malformed, retry once with a new output file, then ask the user.
-
-The brief holds only: "Read `<this skill's folder>/roles/reviewer.md` and follow it", the review directory, the original base and head SHA, the request, the criteria, the commands, and from round two the previous head SHA and the earlier findings with how you resolved each. Leave out your own view of the change. Remove the worktree after the round.
+Require the reviewer's report for that exact SHA. On launch failure, timeout, empty or malformed report, or a mismatch, discard it and retry once in a fresh session with the same selection and a clean checkout. If still blocked, ask the user. Never replace independent review with your own checks. Remove the review worktree after the round.
 
 ## 5. Fix
 
-After round three without approval for the current result, stop without another patch. Hand over the branch as **not verified** with open findings, whether the approach is wrong and what to try next. If round two still has a `must-fix` or a fixed finding returned, do not patch again until you reconsider the approach with the advisor. Change it if it caused the problem.
+After round three without approval for the current result, stop without another patch. Hand over the branch as **not verified** with open findings, whether the approach is wrong and what to try next. If round two still has a `must-fix` or a fixed finding returned, do not patch again until you reconsider the approach, with the advisor if available. Change it if it caused the problem.
 
 Fix every `must-fix` across the whole pattern in the change. Use the reviewer's reproduction on that commit or follow step 3.3. Apply the same guard rule as in Build. Fix a `should` only if a round remains. Report out-of-scope suggestions without acting on them. Explain disagreements with evidence; the next review decides. Repeat "Before each review", then step 4 with the same reviewer model in a fresh session.
 

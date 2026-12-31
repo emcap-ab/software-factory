@@ -18,7 +18,7 @@ Use fresh sessions and neutral trial IDs. Alternate which variant goes first acr
 - **Behavior:** give a tool-free session the relevant skill text and the situation just before the decision. Supply observations such as catalog metadata instead of live access. Ask for the next action and its evidence. Stop at that decision, within 30 minutes. This tests judgment, not execution.
 - **Workflow:** use a fresh sandbox with only the base revision (use the [Replay recipe](SKILL.md#replay) with `head="$base"`), assigned skills and disposable settings. Name that SHA as the base in the request. A worktree alone is not isolation.
 
-  Restrict all roles to the sandbox. Only the selected CLIs may use their own login and network for approved model calls. Keep credentials, real settings and observation logs out of trial tools. No remote writes. Verify that a decoy beside the key and any known fix SHA are inaccessible inside. Block if isolation or required roles are unavailable; never substitute a decision trial.
+  Restrict all roles to the sandbox. Only the selected runtimes may use their own login and network for approved model calls. Keep credentials, real settings and observation logs out of trial tools. No remote writes. Verify that a decoy beside the key and any known fix SHA are inaccessible inside. Block if isolation or required roles are unavailable; never substitute a decision trial.
 
   Run the normal factory through independent review and handoff within two hours. Mark it as an eval. Supply only agreed answers to user questions; record other interventions. Never waive an approval.
 
