@@ -19,13 +19,13 @@ cd <tmp>/build-<part> && timeout 45m claude -p --model <your model> --effort hig
 ## Reviewer
 
 - Codex: `timeout 30m codex exec -C <tmp>/review-<n> --sandbox workspace-write -m <reviewer> -c model_reasoning_effort="high" -o <tmp>/review-<n>.md "<brief>" < /dev/null`
-- Claude: `cd <tmp>/review-<n> && timeout 30m claude -p --model <reviewer> --permission-mode acceptEdits --allowedTools Bash --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/review-<n>.md`
+- Claude: `cd <tmp>/review-<n> && timeout 30m claude -p --model <reviewer> --effort high --permission-mode acceptEdits --allowedTools Bash --add-dir <this skill's folder> -- "<brief>" < /dev/null > <tmp>/review-<n>.md`
 - OpenCode: `cd <tmp>/review-<n> && timeout 30m opencode run -m <reviewer> "<brief>" < /dev/null > <tmp>/review-<n>.md`
 
 ## Advisor
 
-- Claude: `timeout 15m claude -p --model <advisor> --permission-mode plan -- "<question>" < /dev/null`
-- Codex: `timeout 15m codex exec --sandbox read-only -m <advisor> "<question>" < /dev/null`
+- Claude: `timeout 15m claude -p --model <advisor> --effort high --permission-mode plan -- "<question>" < /dev/null`
+- Codex: `timeout 15m codex exec --sandbox read-only -m <advisor> -c model_reasoning_effort="high" "<question>" < /dev/null`
 - OpenCode: `timeout 15m opencode run -m <advisor> --agent plan "<question>" < /dev/null`
 
 ## Helper

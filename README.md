@@ -81,16 +81,19 @@ You decide whether to switch. If you named a model or the ranking is unclear, th
 | Would it offer an upgrade without switching? | `/factory-eval behavior` |
 | Would the reviewer catch the bug and accept the fix? | `/factory-eval review` |
 | Which reviewer does better on the same cases? | `/factory-eval compare <alternative>` |
+| Is there enough new evidence for a review experiment? | `/factory-eval auto` (opt-in) |
 | Would the full workflow catch order 102? | `/factory-eval workflow` |
 
-Use `/factory-eval collect` to prepare cases without running them. Confirm the answer key and budget before trials.
+Use `/factory-eval collect` to prepare cases without running them. Confirm the answer key and budget before manual trials.
 
 [Behavior trials](skills/factory-eval/experiments.md) test a decision without tools. Workflow trials run in a sandbox with a separate check of the outcome. Both can compare one change at a time. An eval never changes the rules or approves live work.
 
 <details>
 <summary>How does the factory spot recurring problems?</summary>
 
-After review, the factory records commit IDs and tags in a [private local log](skills/factory/SKILL.md#learn-from-the-run), never prompts, code or findings. A signal in three of the last ten runs can trigger a suggestion, followed by ten quiet runs. It never starts an eval on its own.
+After review, a [private local log](skills/factory/SKILL.md#learn-from-the-run) records what ran, the verdict and where a problem was caught. No prompts, code or findings. If the lead catches order 102 before review, that is a test gap, not a reviewer miss. Three signals in ten runs can prompt a suggestion, followed by ten quiet runs.
+
+By default, that is all. You can [enable private capture or auto](skills/factory-eval/auto.md) per repository. Capture keeps vetted cases and source snapshots locally. Auto can replay a confirmed miss or compare one change within a rolling budget of at most ten reviews per week. It needs Node.js 22+ and an explicit invocation or your own scheduler. No new service. `/factory` never starts an eval. The result is a private recommendation, not a rule change.
 
 </details>
 
@@ -102,7 +105,7 @@ Keep project rules in the project's `AGENTS.md`. For recurring bugs, prefer a ch
 node scripts/check-skills.mjs
 ```
 
-Run from the repository root with Node.js 22+ to check skill headers, references and model flags. [CI](.github/workflows/check.yml) also compares both installations with the source.
+Run from the repository root with Git and Node.js 22+. This checks the skills and exercises the review gate in disposable repositories without model calls. [CI](.github/workflows/check.yml) also compares both installations with the source.
 
 Test [model selection](evals/models/cases.md) and [reviewer eligibility](evals/runtimes/cases.md) separately. Keep each `answers.md` out of the trial. For workflow changes, try a scratch repository with a case its tests miss.
 

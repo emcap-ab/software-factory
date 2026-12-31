@@ -47,6 +47,9 @@ for (const file of ['README.md', ...files]) {
   const shortModel = /\s-m[= \t]*(\S+)/g
   const runtimeExamples = /\b(?:cli|catalogs)\.md$/.test(file)
   for (const command of commands) {
+    if (/\bclaude -p --model (?:<reviewer>|<advisor>|"\$model")/.test(command) && !command.includes('--effort high')) {
+      fail(file, 'Pin high effort for Claude review and advice')
+    }
     const models = [...command.matchAll(modelFlag), ...command.matchAll(modelConfig)]
     if (/\s(?:exec|run|-p)\s/.test(command) || (runtimeExamples && /\btimeout\s/.test(command))) {
       models.push(...command.matchAll(shortModel))
@@ -71,3 +74,5 @@ for (const file of ['README.md', ...files]) {
     else if (anchor && !hasSection(target, anchor)) fail(file, 'Missing section ' + target + '#' + anchor)
   }
 }
+
+if (!process.exitCode) await import('./check-auto.mjs')

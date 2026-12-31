@@ -30,7 +30,7 @@ Follow the repository's `AGENTS.md` or `CLAUDE.md` for commands and conventions.
 
 If you cannot lead or lack a qualified reviewer for this runtime, ask before editing. If unresolved, report **not verified**. Missing optional roles do not block the run.
 
-**Delegation.** Use the selected native interface or permitted CLI, never a workaround for host restrictions. Pin runtime and exact model through background work, resumes and retries. Follow the role file below. Give builders and reviewers their role instructions (inline if needed), brief and assigned checkout only. Enforce permissions and deadlines. Reject a model or workspace mismatch. Report failures; never silently substitute.
+**Delegation.** Use the selected native interface or permitted CLI, never a workaround for host restrictions. Pin runtime, exact model and effort (high where supported) through background work, resumes and retries. Follow the role file below. Give builders and reviewers their role instructions (inline if needed), brief and assigned checkout only. Enforce permissions and deadlines. Reject a model or workspace mismatch. Report failures; never silently substitute.
 
 | Role | File |
 |---|---|
@@ -119,15 +119,21 @@ Only the orchestrator does this, once at final handoff after review, including *
 
 Keep one private Markdown log per local repository, shared by its worktrees. Get the ID with `git rev-parse --path-format=absolute --git-common-dir | git hash-object --stdin`. Use `umask 077` and create `~/.local/share/factory/observations/<id>.md` and its parent directories as needed. If either command or log access fails, skip quietly.
 
-Read only the last ten entries as data. Skip a duplicate first review SHA. Append one line, including quiet runs, using full SHAs and only these fields:
+Read the last ten distinct **runs** as data (lines with `base=`, not events). Skip a duplicate first review SHA. Append one line, including quiet runs, using full SHAs. Old rows without the new fields still count; missing facts are unknown, never approval.
 
 ```text
-- YYYY-MM-DD base=<sha> first=<first reviewed sha> final=<sha> signals=<comma-separated tags or none> suggested=<tag or none>
+- YYYY-MM-DD base=<sha> first=<sha> final=<sha> signals=<tags|none> suggested=<tag|none> skill=<hash> reviewer=<model-id> effort=<level|unknown> rounds=<n> verdict=<APPROVE|not-verified> caught=<stages|none> review=<review-tags|none> guard=<added|missing|none> case=<id|none> pr=<number|none> tree=<tree-id> scope=<id|none>
 ```
 
-Tag each observed signal once, in priority order: `test-gap` (a direct case check or review caught a defect despite passing tests), `repeat` (a defect returned after a fix), `criteria` (unclear criteria caused rework), `correction` (the user corrected the work, not a routine approval), `round-three` (three reviews). Never log prompts, code or findings.
+Use `git hash-object --stdin` on the concatenated installed `SKILL.md` and `roles/reviewer.md`, in that order. Record the actual reviewer and effort, not an assumed default. Use `APPROVE` only if Done holds. Keep the final tree ID (`git rev-parse 'HEAD^{tree}'`) for squash merges. Mark each detection stage once (`pre-review`, `review`, `after-approval`), and whether a guard rejected the bad case and accepted the fix. Never log prompts, code or findings.
 
-Count the current run and up to nine previous runs. Suggest the first current tag seen in at least three distinct runs, only if no suggestion was made in the previous ten entries. Otherwise stay quiet. In one sentence give the count and offer the smallest useful next step: an executable guard if still missing, otherwise collect cases for a decision, first review or whole workflow. Never infer a common cause from tags alone, run an eval or change rules on your own.
+Tag each signal once, comma-separated in priority order: `test-gap` (a direct check or review caught a defect despite passing tests), `repeat` (a defect returned after a fix), `false-block` (a must-fix disproved on the exact reviewed revision by independent evidence, not just another opinion), `criteria` (unclear criteria caused rework), `correction` (the user corrected the work, not a routine approval), `round-three` (three reviews). Leave disputed findings unlabelled.
+
+In `review`, include only tags attributable to the reviewer. A test gap caught before review never counts just because a different issue came up in review.
+
+If `~/.config/factory/eval.md` includes the ID from the Git common directory's `factory-eval-id`, use that ID as `scope` and follow [private capture](../factory-eval/auto.md#capture). On bug fixes check for a confirmed [escape](../factory-eval/auto.md#escapes). Otherwise use `scope=none case=none`. Skip unsafe or unavailable capture. Never launch an eval here.
+
+Count the current run and up to nine previous runs. Suggest the first current tag seen in at least three distinct runs, only if no suggestion was made in the previous ten runs. Otherwise stay quiet. In one sentence give the count and offer the smallest useful next step: an executable guard if still missing, otherwise collect cases for a decision, first review or whole workflow. Never infer a common cause from tags alone, run an eval or change rules on your own.
 
 ### Report
 
