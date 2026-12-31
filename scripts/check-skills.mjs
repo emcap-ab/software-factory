@@ -41,11 +41,17 @@ for (const file of ['README.md', ...files]) {
   if (!file.endsWith('.md')) continue
   const skill = file.split(sep).slice(0, 2).join(sep)
   const text = readFileSync(file, 'utf8')
-  const commands = text.replace(/\\\r?\n\s*/g, ' ').match(/\b(?:claude -p|codex exec|opencode run)\b[^\n`]*/g)
-  const modelFlag = /\s(?:-m[= \t]*|--(?:fallback-)?model[= \t]+)(\S+)/g
+  const commands = text.replace(/\\\r?\n\s*/g, ' ').split(/[`\n]/)
+  const modelFlag = /\s--(?:fallback-)?model[= \t]+(\S+)/g
   const modelConfig = /\s(?:-c[= \t]*|--config[= \t]+)["']?model=(\S+)/g
-  for (const command of commands ?? []) {
-    for (const [, model] of [...command.matchAll(modelFlag), ...command.matchAll(modelConfig)]) {
+  const shortModel = /\s-m[= \t]*(\S+)/g
+  const runtimeExamples = /\b(?:cli|catalogs)\.md$/.test(file)
+  for (const command of commands) {
+    const models = [...command.matchAll(modelFlag), ...command.matchAll(modelConfig)]
+    if (/\s(?:exec|run|-p)\s/.test(command) || (runtimeExamples && /\btimeout\s/.test(command))) {
+      models.push(...command.matchAll(shortModel))
+    }
+    for (const [, model] of models) {
       if (!/[<$]/.test(model)) fail(file, 'Use the selected run model, not ' + model)
     }
   }
