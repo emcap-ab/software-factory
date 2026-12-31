@@ -6,7 +6,7 @@ Give `/factory` a goal. Get a local Git branch and an independent review of the 
 
 ![You describe it. An agent builds it. Another checks it.](docs/factory-flow.svg)
 
-Three Markdown skills for Claude Code, Codex and OpenCode. They use your project's tools, tests and conventions. No extra service to run.
+The workflow lives in Markdown. It uses your existing tools, tests and conventions. No extra service to run.
 
 ## Install
 
@@ -14,7 +14,7 @@ Three Markdown skills for Claude Code, Codex and OpenCode. They use your project
 npx skills add emcap-ab/software-factory -g
 ```
 
-Pick your agents, then run [`/factory-setup`](skills/factory-setup/SKILL.md) once per machine. It checks model access, recommends the strongest available models by role and saves only the choices you approve.
+Pick your agents, then run [`/factory-setup`](skills/factory-setup/SKILL.md) once per machine. It recommends the strongest available models for each role and saves only the choices you approve.
 
 ## Update
 
@@ -44,6 +44,15 @@ Both rules pass a test that covers only paid and unpaid orders. **Order 102 expo
 3. **Check the result independently.** The [reviewer](skills/factory/roles/reviewer.md) gets the request, the cases and its own checkout, not the builder's assessment. It reruns the checks and reports what it observed for each case.
 
 Approval belongs to the commit. Change it and the checks and review must run again. If a required check is missing or three rounds end without approval, the result is **not verified**. You decide whether to push, open a PR or merge.
+
+<details>
+<summary>Can I use a different coding agent?</summary>
+
+Check the [role requirements](skills/factory-setup/SKILL.md#recommended-models). The lead needs Git, editing and test access. It must also be able to start an independent reviewer in a separate checkout without sharing its conversation. A native session or a permitted CLI can do that. Parallel builders and background runs are optional.
+
+If your agent isn't listed by the installer, keep the `skills/` directory together. Point it at [setup](skills/factory-setup/SKILL.md) once, then at [the workflow](skills/factory/SKILL.md) with your request.
+
+</details>
 
 <details>
 <summary>What if the work spans several deliveries?</summary>
@@ -93,6 +102,6 @@ node scripts/check-skills.mjs
 
 Run from the repository root with Node.js 22+ to check skill headers, references and model flags. [CI](.github/workflows/check.yml) also compares both installations with the source.
 
-For model selection, use the [decision cases](evals/models/cases.md) and keep the [answer key](evals/models/answers.md) out of the trial. For workflow changes, try a scratch repository with a case its tests miss.
+Test [model selection](evals/models/cases.md) and [reviewer eligibility](evals/runtimes/cases.md) separately. Keep each `answers.md` out of the trial. For workflow changes, try a scratch repository with a case its tests miss.
 
 [Workflow](skills/factory/SKILL.md) · [Model selection](skills/factory-setup/SKILL.md#recommended-models) · [Design decisions](docs/decisions.md)
