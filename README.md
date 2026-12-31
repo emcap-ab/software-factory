@@ -11,10 +11,12 @@ The workflow lives in Markdown. It uses your existing tools, tests and conventio
 ## Install
 
 ```sh
-npx skills add emcap-ab/software-factory -g
+npx skills add emcap-ab/software-factory -g --skill '*'
 ```
 
-Pick your agents, then run [`/factory-setup`](skills/factory-setup/SKILL.md) once per machine. It recommends the strongest available models for each role and saves only the choices you approve.
+Pick your agents. This installs `/factory`, `/factory-setup` and `/factory-eval` together. If you're missing a skill, rerun the install command above.
+
+Run [`/factory-setup`](skills/factory-setup/SKILL.md) once per machine. It recommends the strongest available models for each role and saves only the choices you approve.
 
 ## Update
 
